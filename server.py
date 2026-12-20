@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PubMed Reading List Builder: backend server.
+"""MiniResearch: backend server.
 
 Standard library only (no pip installs). Serves index.html and a small JSON API:
     GET  /api/config   -> is the AI helper enabled?
@@ -96,7 +96,7 @@ SYSTEM = " ".join([
     "Reply with 1 to 3 short sentences explaining the strategy, then the final query alone in a fenced code block tagged pubmed.",
     "If the request is too vague, ask one short clarifying question and include no code block.",
     "Never request patient data. If the user includes personal health information, tell them to remove it and do not repeat it.",
-    "Keep the query under 1500 characters.",
+    "Keep the query under 1000 characters. Refine the current query in follow-ups. If asked for an explanation, explain the current strategy without changing it.",
 ])
 
 
@@ -221,7 +221,8 @@ class Cache:
                 self.data.popitem(last=False)
 
 
-search_cache = Cache(ttl=3600, size=300)
+search_cache = Cache(ttl=3600, size=80)
+check_cache = Cache(ttl=300, size=256)
 mesh_cache = Cache(ttl=86400, size=2000)
 
 
@@ -229,7 +230,7 @@ def parse_year(value):
     value = (value or "").strip()
     if not value:
         return None
-    if not value.isdigit() or not 1900 <= int(value) <= 2100:
+    if not re.fullmatch(r'[0-9]{4}', value) or not 1900 <= int(value) <= 2100:
         raise ApiError(400, "Years must be between 1900 and 2100.")
     return int(value)
 
@@ -238,8 +239,10 @@ def build_term(query, types, year_from, year_to):
     term = query
     if types:
         term = f"({term}) AND ({' OR '.join(types)})"
+    if year_from and year_to and year_from > year_to:
+        raise ApiError(400, "The start year cannot be later than the end year.")
     if year_from or year_to:
-        term += f' AND ("{year_from or 1900}"[dp] : "{year_to or 3000}"[dp])'
+        term = f"({term})" + f' AND ("{year_from or 1900}"[dp] : "{year_to or 3000}"[dp])'
     return term
 
 
@@ -311,22 +314,39 @@ def api_search(params):
     if maxn not in (20, 50, 100):
         raise ApiError(400, "Max results must be 20, 50 or 100.")
 
-    key = json.dumps([term, sort, maxn])
+    try:
+        offset = int(params.get("offset") or "0")
+    except ValueError:
+        offset = -1
+    if not 0 <= offset < 10000:
+        raise ApiError(400, "Narrow your search to continue past 10,000 matches.")
+
+    key = json.dumps([term, sort, maxn, offset])
     cached = search_cache.get(key)
     if cached is not None:
         return {**cached, "cached": True}
 
     s = ncbi_json("esearch.fcgi", {"db": "pubmed", "term": term, "retmode": "json",
-                                   "retmax": maxn, "sort": sort})
+                                   "retmax": min(maxn, 10000 - offset), "retstart": offset, "sort": sort})
     res = s.get("esearchresult", {})
     if res.get("ERROR") or (res.get("errorlist", {}).get("phrasesnotfound") and not res.get("idlist")):
         raise ApiError(400, "PubMed could not understand that query. Check the syntax and try again.")
-    ids = res.get("idlist", [])
+    if not str(res.get("count", "")).isdigit() or not isinstance(res.get("idlist"), list):
+        raise UNEXPECTED_PUBMED
+    ids = res["idlist"]
+    if not ids and int(res["count"]) > offset:
+        raise UNEXPECTED_PUBMED
     articles = parse_articles(ncbi("efetch.fcgi", {"db": "pubmed", "id": ",".join(ids), "retmode": "xml"})) if ids else []
     if ids and not articles:  # never cache a reply that lost its article details
         raise ApiError(503, NCBI_DOWN)
-    result = {"term": term, "total": int(res.get("count") or 0), "articles": articles}
-    search_cache.put(key, result)
+    indexed = {a["pmid"]: a for a in articles}
+    ordered = [indexed[pmid] for pmid in ids if pmid in indexed]
+    result = {"term": term, "total": int(res["count"]), "articles": ordered,
+              "next": offset + len(ids), "missing": len(ids) - len(ordered)}
+    if ids and not ordered:
+        raise UNEXPECTED_PUBMED
+    if not result["missing"]:
+        search_cache.put(key, result)
     return {**result, "cached": False}
 
 
@@ -348,8 +368,13 @@ def mesh_names(term):
 
 def api_check(params):
     term = read_filters(params)
+    cached = check_cache.get(term)
+    if cached is not None:
+        return cached
     s = ncbi_json("esearch.fcgi", {"db": "pubmed", "term": term, "retmode": "json", "retmax": 0})
     r = s.get("esearchresult", {})
+    if not r.get("ERROR") and not str(r.get("count", "")).isdigit():
+        raise UNEXPECTED_PUBMED
     notes = []
     if r.get("ERROR"):
         notes.append("PubMed could not parse this query: " + r["ERROR"])
@@ -366,11 +391,17 @@ def api_check(params):
         if ok is None:
             m = ncbi_json("esearch.fcgi", {"db": "mesh", "term": f'"{name}"[MeSH Terms]',
                                            "retmode": "json", "retmax": 0})
-            ok = int((m.get("esearchresult") or {}).get("count") or 0) > 0
+            count = (m.get("esearchresult") or {}).get("count")
+            if not str(count).isdigit():
+                raise UNEXPECTED_PUBMED
+            ok = int(count) > 0
             mesh_cache.put(name, ok)
         mesh.append({"name": name, "found": ok})
-    return {"count": int(r.get("count") or 0), "translation": r.get("querytranslation", ""),
-            "notes": notes, "mesh": mesh, "hadError": bool(r.get("ERROR"))}
+    result = {"count": int(r.get("count") or 0), "translation": r.get("querytranslation", ""),
+              "notes": notes, "mesh": mesh, "hadError": bool(r.get("ERROR"))}
+    if not result["hadError"]:
+        check_cache.put(term, result)
+    return result
 
 
 # ------------------------------------------------------------ AI query helper
@@ -448,7 +479,7 @@ def call_gemini(msgs):
             raise ApiError(422, "The provider blocked that request. Try rephrasing.")
         raise ApiError(502, "The model returned an empty reply. Try rephrasing.")
     parts = (cands[0].get("content") or {}).get("parts") or []
-    return "".join(p.get("text", "") for p in parts).strip()
+    return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
 
 
 def call_claude(msgs):
@@ -466,8 +497,10 @@ def api_suggest(body, ip):
         raise ApiError(400, "Describe your topic first.")
     if len(topic) > 1500:
         raise ApiError(400, "Keep the description under 1500 characters.")
+    if not isinstance(body.get("history", []), list):
+        raise ApiError(400, "Invalid chat history.")
     msgs = []
-    for m in (body.get("history") or [])[-10:]:
+    for m in body.get("history", [])[-10:]:
         if not isinstance(m, dict):
             continue
         content = str(m.get("content", ""))[:3000]
@@ -487,7 +520,7 @@ def api_suggest(body, ip):
 # ------------------------------------------------------------------ HTTP layer
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PubMedReadingList/1.0"
+    server_version = "MiniResearch/2.0"
 
     def log_message(self, fmt, *args):  # never log request paths: they contain search text
         pass
@@ -500,7 +533,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+                         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                          "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
@@ -514,6 +547,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if url.path in ("/", "/index.html"):
                 return self._send(200, (HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if url.path in ("/style.css", "/app.js", "/exports.js", "/api.js"):
+                mime = "text/css" if url.path.endswith(".css") else "text/javascript"
+                return self._send(200, (HERE / url.path[1:]).read_bytes(), mime + "; charset=utf-8")
             if url.path == "/api/config":
                 return self._json(200, {"aiEnabled": ai_enabled(), "provider": AI_PROVIDER,
                                         "model": GEMINI_MODEL if AI_PROVIDER == "gemini" else CLAUDE_MODEL})
@@ -529,8 +565,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(500, {"error": "Something went wrong on the server."})
 
     def _log_unexpected(self, path, e):
-        # Log the error type and message only. Never log the query string.
-        print(f"[server error] {type(e).__name__} on {path}: {str(e)[:200]}", file=sys.stderr, flush=True)
+        # Upstream exception messages can contain URLs and query terms.
+        print(f"[server error] {type(e).__name__}", file=sys.stderr, flush=True)
 
     def do_POST(self):
         url = urllib.parse.urlsplit(self.path)
@@ -567,7 +603,7 @@ if __name__ == "__main__":
         sys.exit(1)
     if HOST not in ("127.0.0.1", "localhost"):
         print("WARNING: listening beyond this computer. Put HTTPS and an access control in front of it.")
-    print(f"PubMed Reading List Builder is running at {url}")
+    print(f"MiniResearch is running at {url}")
     print(f"AI helper: {'on' if ai_enabled() else 'off'}. Keep this window open while you use the page.")
     print("To stop the server, close this window or press Ctrl+C.")
     if ENV("OPEN_BROWSER", "1") == "1":
