@@ -1,420 +1,746 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniResearch · Explore papers</title>
+<meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://eutils.ncbi.nlm.nih.gov https://generativelanguage.googleapis.com https://api.anthropic.com; base-uri 'none'; form-action 'none'">
-<title>MiniResearch: PubMed Reading List</title>
 <style>
-:root {
---bg: #f6f7fb; --surface: #ffffff; --surface-2: #f1f3f9; --well: #e3e8f1; --text: #0f172a; --muted: #64748b;
---line: #e2e8f0; --accent: #1e3a5f; --accent-hover: #162d4a; --accent-soft: #eaf0f7;
---danger: #dc2626; --danger-soft: #fef2f2; --ok: #15803d; --on-accent: #ffffff;
---shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 18px rgba(15, 23, 42, .06);
---radius: 14px; --focus: 0 0 0 3px rgba(30, 58, 95, .35);
-color-scheme: light;
+
+*{box-sizing:border-box}
+:root{--bg:#fff;--ink:#19192e;--second:#51546a;--soft:#686b80;--line:#e4e4ee;--violet:#6442d8;--accent:#5833c1;--tint:#f1edff;--wash:#f8f8fc;--sky:#f4f2ff;--border:#d8d8e5;--bar:#ac99f9;color-scheme:light}
+:root.dark{--bg:#171724;--ink:#f3f2ff;--second:#c2bfd5;--soft:#abaac6;--line:#353546;--violet:#ad97ff;--accent:#c5b5ff;--tint:#362e55;--wash:#202033;--sky:#25213e;--border:#45445f;--bar:#8e72e0;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button,select,input[type=checkbox]{cursor:pointer}
+button{display:inline-flex;gap:8px;align-items:center;justify-content:center;background:none;border:0;padding:0;font-size:.91rem;font-weight:550;line-height:1.25;white-space:nowrap;color:var(--second);border-radius:7px}
+button:hover{color:var(--accent)}button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
+h1,h2,h3,p{margin:0}h2{font-size:1.38rem;letter-spacing:-.045em;line-height:1.3;font-weight:650}
+[hidden]{display:none!important}
+.wrap{width:min(1180px,90%);margin:auto}
+.line,.tools,.nav,.meta,.actions,.right,.tabset{display:flex;align-items:center}
+.line{justify-content:space-between;gap:14px}.tools{gap:12px}.right{gap:10px}.grow{flex:1}
+header{border-bottom:1px solid var(--line);background:var(--bg)}
+.nav{height:72px;gap:clamp(24px,5vw,84px)}
+.brand{font-size:1.34rem;color:var(--ink);font-weight:720;letter-spacing:-.055em;gap:10px}
+.brand svg{width:34px;height:36px;stroke:none}
+.tabset{height:100%;gap:32px}
+.tabset button{height:100%;border-radius:0;position:relative;font-size:.94rem;font-weight:500}
+.tabset button[aria-current=true]{color:var(--accent);font-weight:600}
+.tabset button[aria-current=true]:after{content:'';position:absolute;height:3px;background:var(--violet);bottom:-1px;border-radius:3px;left:0;right:0}
+.counter{font-size:.78rem;font-weight:600;color:var(--accent);background:var(--tint);border-radius:6px;padding:2px 7px}
+.navigation{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon{width:34px;height:34px;flex:none}
+.icon svg{width:20px;height:20px}
+.icon:hover,.plain:hover{background:var(--tint)}
+.guide{padding:6px 10px;font-size:.81rem;color:var(--second);border-radius:20px;background:var(--wash);border:1px solid var(--line);gap:6px;margin-right:8px}
+.guide svg{width:15px;height:15px}
+.hero{background:linear-gradient(104deg,var(--sky),var(--tint));overflow:hidden;position:relative;border-bottom:1px solid var(--line);isolation:isolate}
+#art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero .wrap{padding:36px 0 29px}
+h1{font-weight:550;letter-spacing:-.048em;font-size:clamp(2.35rem,3.2vw,3rem);font-family:Georgia,"Times New Roman",serif;line-height:1.14}
+form{margin:20px 0 16px;display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:14px;border:1px solid #a998ec70;padding:7px 8px 7px 20px;box-shadow:0 4px 16px #4539920e,0 2px 3px #3c2d8707}
+form:focus-within{border-color:var(--violet);box-shadow:0 0 0 3px #7356db25}
+form>svg{width:23px;height:23px;color:var(--soft)}
+#query{outline:none;border:none;padding:0;flex:1;min-width:0;background:transparent;font-size:1.09rem}
+.primary,.outline,.plain{padding:0 15px;height:39px;border-radius:9px;font-weight:550}
+.primary,.primary:hover{background:#6441d9;color:white;box-shadow:inset 0 1px 0 #ffffff2e,0 2px 5px #42249c1a}
+.primary:hover{background:#5230c0}
+form .primary{height:46px;padding:0 27px;font-size:1rem;border-radius:9px}
+.outline{border:1px solid var(--border);color:var(--ink);background:var(--bg);box-shadow:0 1px 2px #18123f06}
+.outline:hover{border-color:var(--violet)}
+.actions{gap:24px}
+.actions button{height:28px;color:var(--second);font-weight:500}
+.actions button:first-child,.actions button:hover,.link{color:var(--accent);font-weight:600}
+.actions .divide{height:16px;width:1px;background:#9990be60}
+.main{display:grid;grid-template-columns:258px minmax(0,1fr);gap:42px;margin-top:34px;padding-bottom:60px}
+aside{padding-right:30px;border-right:1px solid var(--line)}
+aside h2{display:flex;align-items:center;gap:10px;font-size:1.16rem;letter-spacing:-.025em}
+aside h2 svg{width:20px;height:20px}
+aside .line{height:39px}
+.link{font-size:.875rem;font-weight:500}
+.group{padding:21px 0 23px;border-bottom:1px solid var(--line)}
+.group:last-child{border-bottom:none}
+.group h3{font-size:.97rem;font-weight:620;letter-spacing:-.018em;margin-bottom:14px}
+.bars{height:59px;display:flex;align-items:end;gap:4px;margin:2px 0 0}
+.bar{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}
+.bar.off{background:var(--line)}.bar:hover{background:var(--violet)}
+.range{position:relative;height:4px;background:var(--border);margin-bottom:18px}
+#track{position:absolute;inset:0;background:var(--violet)}
+.range input{appearance:none;pointer-events:none;position:absolute;left:-7px;top:-7px;width:calc(100% + 14px);height:18px;background:transparent;padding:0;margin:0}
+.range input::-webkit-slider-thumb{appearance:none;pointer-events:auto;cursor:grab;width:15px;height:15px;border:2px solid var(--violet);border-radius:50%;background:var(--bg);box-shadow:0 1px 3px #35237126}
+.range input::-moz-range-thumb{pointer-events:auto;cursor:grab;width:12px;height:12px;border:2px solid var(--violet);border-radius:50%;background:var(--bg)}
+.years{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;color:var(--soft)}
+.years select{appearance:none;background:var(--bg);border:1px solid var(--border);border-radius:7px;height:35px;text-align:center;color:var(--ink);font-size:.9rem;padding:0;width:100%}
+.filter{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--second);margin-top:13px;cursor:pointer}
+.filter:hover{color:var(--accent)}
+.filter small{font-size:.83rem;font-variant-numeric:tabular-nums;margin-left:auto;color:var(--soft)}
+input[type=checkbox]{margin:0;width:17px;height:17px;appearance:none;border:1.4px solid #b6b6c8;border-radius:4px;background:var(--bg);flex:none}
+input[type=checkbox]:checked,input:indeterminate{background:var(--violet);border-color:var(--violet)}
+input:checked:after{content:'';display:block;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);width:4px;height:9px;margin:0 auto}
+input:indeterminate:after{content:'';display:block;background:var(--bg);height:2px;margin:6px 3px}
+.toolbar{min-height:39px}.toolbar .tools{gap:14px}
+.picker{position:relative;display:inline-flex;align-items:center}
+.picker svg{width:16px;position:absolute;right:10px;pointer-events:none}
+select{appearance:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;height:39px;padding:0 32px 0 12px;font-size:.9rem}
+.sort select{border:none;font-weight:500;color:var(--second);padding-left:6px}
+#per{width:100%}#per select{width:100%}
+.bulk{height:49px;margin-top:7px;border-bottom:1px solid var(--line);font-size:.88rem;color:var(--second);gap:12px}
+.bulk label{display:flex;gap:11px;align-items:center;cursor:pointer}
+.bulk button{font-size:.88rem}
+.bulk .icon{width:30px;height:30px}.bulk .icon svg{width:18px}
+.active{color:var(--accent);background:var(--tint)}
+article{display:grid;grid-template-columns:auto 1fr auto;gap:14px;padding:23px 0;border-bottom:1px solid var(--line);align-items:start}
+article>input{margin-top:4px!important}
+article .icon{margin:-5px -5px 0 0}
+article .saved{color:var(--violet)}
+.saved svg{fill:currentColor}
+.meta{gap:10px;font-size:.85rem;color:var(--second);line-height:1.4;flex-wrap:wrap;row-gap:5px}
+.tag{font-size:.78rem;border-radius:5px;font-weight:550;display:inline-block;padding:3px 8px;background:var(--tint);color:var(--accent)}
+.t1{background:#e2f5f0;color:#136c60}.t2{background:#e8f0ff;color:#345caa}.t3{background:#fff0dc;color:#945812}.t4{background:#fce9f1;color:#a43764}.t5{background:#e6f3fc;color:#235e83}
+.dark .tag{background:var(--tint);color:var(--accent)}
+.paper{margin:8px 0 4px;line-height:1.36;font-size:1.18rem;font-weight:620;letter-spacing:-.022em;white-space:normal;text-align:left;color:var(--ink);display:block}
+.by{font-size:.92rem;color:var(--second)}
+.rowlinks{display:flex;gap:21px;margin-top:11px}
+.rowlinks button{font-weight:500;font-size:.89rem;gap:6px}
+.rowlinks button:first-child{color:var(--accent)}
+.rowlinks svg{width:16px;height:16px}
+.abstract{margin:14px 0 4px;line-height:1.62;color:var(--second);max-width:75ch}
+.open svg{transform:rotate(180deg)}
+.compact article{padding:14px 0}.compact .by,.compact .rowlinks{display:none}.compact .paper{font-size:1rem;margin:5px 0 0}
+#more{margin:24px auto;display:flex}
+#showfilters,#closefilters{display:none}
+.empty{padding:52px 15px;text-align:center;color:var(--second)}
+.empty p{margin:10px auto 18px;max-width:45ch}
+dialog{background:var(--bg);border:1px solid var(--line);color:var(--ink);width:min(500px,92%);border-radius:18px;padding:24px;box-shadow:0 20px 80px #1d124331;max-height:85dvh}
+dialog::backdrop,#shade{background:#170f333f;backdrop-filter:blur(3px)}
+dialog .line{margin-bottom:15px}
+dialog p{color:var(--second);margin:12px 0;line-height:1.55}
+dialog .primary{margin-top:12px}
+.choice{border:1px solid var(--line);display:flex;width:100%;padding:14px 12px;margin:9px 0;justify-content:flex-start;white-space:normal;text-align:left;line-height:1.45;font-size:.95rem;overflow-wrap:anywhere}
+.choice:hover{background:var(--wash)}
+.note{font-size:.88rem;color:var(--second);padding:12px 14px;border-radius:10px;background:var(--wash);overflow-wrap:anywhere}
+textarea{width:100%;resize:vertical;border:1px solid var(--border);border-radius:9px;padding:12px;background:var(--bg);margin:6px 0}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);font-size:.94rem;color:#fff;background:#252239;box-shadow:0 2px 20px #17142f30;padding:12px 17px;border-radius:10px;width:max-content;max-width:90vw;z-index:12}
+#history{padding:36px 0}
+.historyitem{padding:17px 0;border-bottom:1px solid var(--line);display:flex;gap:15px;align-items:center}
+.historyitem button:first-child{font-size:1rem;white-space:normal;text-align:left;overflow-wrap:anywhere;display:block;flex:1}
+.historyitem small{display:block;color:var(--soft);font-weight:400;margin-top:6px}
+footer{font-size:.84rem;color:var(--soft);border-top:1px solid var(--line);padding:20px 0 35px}
+@media(max-width:1000px){
+.wrap{width:92%}.tabset{gap:20px}.nav{gap:30px}.main{grid-template-columns:225px minmax(0,1fr);gap:26px}aside{padding-right:20px}.navigation{gap:3px}.guide{margin:0}.toolbar .tools{gap:7px}
 }
-@media (prefers-color-scheme: dark) {
-:root:not([data-theme="light"]) {
---bg: #0b0d14; --surface: #141826; --surface-2: #1b2030; --well: #080a10; --text: #e5e7eb; --muted: #94a3b8;
---line: #262c3d; --accent: #9fb8d9; --accent-hover: #c3d4ea; --accent-soft: #1a2533;
---danger: #f87171; --danger-soft: #2a1718; --ok: #4ade80; --on-accent: #0b0d14;
---shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
-color-scheme: dark;
+@media(max-width:830px){
+.tabset svg{display:none}.nav{gap:22px}.tabset{gap:16px}.main{display:block;margin-top:23px}.main aside{display:none}.main aside.opened{display:block;position:fixed;inset:0 auto 0 0;overflow:auto;background:var(--bg);width:min(320px,87%);padding:17px 24px;z-index:10}#shade{position:fixed;inset:0;z-index:9}
+#showfilters,#closefilters{display:inline-flex}#showfilters{margin-left:auto;padding:0 10px}
 }
+@media(max-width:730px){
+.wrap{width:91%}.nav{height:auto;flex-wrap:wrap;padding-top:13px;gap:9px}.brand{font-size:1.2rem;gap:7px}.brand svg{width:28px;height:31px}
+.tabset{order:3;width:100%;height:43px;justify-content:space-between;gap:4px}.tabset button{font-size:.885rem;gap:6px}.tabset svg{display:block;width:16px}
+.guide{font-size:.75rem;padding:5px 8px}.guide svg{display:none}.navigation .icon{width:30px}.navigation .icon svg{width:18px}
+.hero .wrap{padding:24px 0 19px}h1{font-size:2rem}#art{opacity:.69}
+form{margin:14px 0 12px;padding:5px 5px 5px 12px;gap:6px;border-radius:11px}form .primary{padding:0 14px;height:40px;font-size:.9rem}form>svg{display:none}#query{font-size:1rem}form .icon{width:27px}
+.actions{gap:8px;justify-content:space-between}.actions button{font-size:.83rem;gap:5px}.actions svg{width:16px}.actions .divide{display:none}
+h2{font-size:1.18rem}.toolbar{gap:7px}.toolbar .outline{padding:0 10px;font-size:.865rem}.toolbar .outline svg{width:16px}.toolbar .tools{gap:6px}.sort{display:none}.bulk .sort{display:inline-flex}.bulk{margin-top:2px;gap:7px}
+.bulk .sort select{font-size:.85rem;padding-right:25px}.sort svg{right:4px}
+article{gap:10px;padding:19px 0;position:relative;grid-template-columns:auto minmax(0,1fr)}article>.icon{position:absolute;right:0;top:19px}.meta{padding-right:29px;gap:6px;font-size:.8rem;line-height:1.35}.paper{font-size:1.06rem;line-height:1.38}.by{font-size:.88rem}.tag{font-size:.75rem}.compact article .icon{top:13px}.abstract{font-size:.95rem}.bulk .icon{display:none}
 }
-:root[data-theme="dark"] {
---bg: #0b0d14; --surface: #141826; --surface-2: #1b2030; --well: #080a10; --text: #e5e7eb; --muted: #94a3b8;
---line: #262c3d; --accent: #9fb8d9; --accent-hover: #c3d4ea; --accent-soft: #1a2533;
---danger: #f87171; --danger-soft: #2a1718; --ok: #4ade80; --on-accent: #0b0d14;
---shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3);
-color-scheme: dark;
+@media(min-width:731px){.bulk .sort{display:none}}
+@media(max-width:410px){.actions button{font-size:.805rem}.nav{gap:4px}.tabset svg{display:none}#help{display:none}.actions button:last-child svg{display:none}.bulk .link{font-size:.805rem}.wrap{width:92%}.toolbar .outline{padding:0 8px}.toolbar{gap:4px}.toolbar .outline svg{display:none}.toolbar h2{font-size:1.1rem}}
+form .primary svg,#apply{display:none}
+@media(max-width:830px){#apply{display:flex;width:100%;margin:0 0 25px}}
+@media(max-width:450px){.meta span:last-child{flex-basis:100%}.meta{row-gap:5px}.actions button:last-child svg{display:none}.bulk .sort select{font-size:.805rem;padding-left:0}.bulk{column-gap:4px}}
+@media(max-width:360px){form .primary svg{display:block}form .primary span,.actions button:nth-child(3) svg{display:none}form .primary{padding:0 11px}.bulk{flex-wrap:wrap;height:auto;min-height:49px}.toolbar .outline{padding:0 6px}.toolbar h2{font-size:1rem}.brand{font-size:1.12rem}.nav{gap:1px}}
+@media print{header,.hero,footer,aside,.toolbar,.bulk,.rowlinks,.icon,dialog,article>input,#toast,#more{display:none!important}.main{display:block}article{display:block;break-inside:avoid}body{background:white;color:#111}}
+:root{--panel:clamp(404px,34vw,506px)}
+#chatPanel{position:fixed;inset:0 0 0 auto;z-index:8;width:var(--panel);background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-6px 0 26px #2f215408;color:var(--ink);height:100dvh}
+#chatHead{padding:0 21px 0 24px;min-height:73px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}
+#chatHead h2{font-size:1.13rem;letter-spacing:-.03em}
+#chatHead .icon{color:var(--second)}
+#chatHead .icon:hover{color:var(--accent)}
+#chatHead .icon svg{width:19px}
+.badgeAI{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#926af9,#5a32d0);display:grid;place-items:center;color:white;box-shadow:inset 0 1px 1px #ffffff50,0 2px 5px #6441d922}
+.badgeAI svg{width:22px;height:22px}
+#dialogue{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:20px 23px 12px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.providerLabel{font-size:.81rem;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px}
+.providerLabel:before,.providerLabel:after{content:'';height:1px;background:var(--line);flex:1}
+.bubble,.reply{font-size:.97rem;line-height:1.5;letter-spacing:-.009em;overflow-wrap:anywhere;white-space:pre-wrap}
+.bubble{width:fit-content;max-width:85%;background:var(--tint);border-radius:17px 17px 4px 17px;margin-left:auto;padding:11px 16px;color:var(--ink)}
+.reply{display:flex;gap:11px;align-items:flex-start;}
+.reply svg{color:var(--violet);margin-top:2px;width:20px;height:20px}
+#messages>div+div{margin-top:19px}
+#messages>div:last-child{animation:showup .18s ease-out}
+@keyframes showup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#messages>div:last-child{animation:none}}
+#draft{margin-top:16px;background:var(--wash);border:1px solid var(--line);border-radius:14px;padding:13px 16px 15px}
+#draft .line{gap:5px}
+#draft h3{font-weight:600;font-size:.91rem;letter-spacing:-.018em}
+#draft .icon{width:28px;height:28px}
+#draft .icon svg{width:16px;height:16px}
+#draftText{white-space:pre-wrap;overflow-wrap:anywhere;display:block;font: .868rem/1.58 ui-monospace,"SFMono-Regular",Consolas,monospace;color:var(--ink);margin:10px 0 12px}
+#draftText b{color:var(--accent);font-weight:600}
+#draftInfo{font-size:.83rem;color:var(--second);margin-bottom:12px}
+#draft .line:last-child{border-top:1px solid var(--line);padding-top:13px}
+#draft .primary{height:35px;font-size:.88rem;padding:0 13px}
+#matchCount{font-size:.81rem;color:var(--second)}
+#chatFoot{padding:12px 22px max(15px,env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -4px 18px #25175003}
+#suggest{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+#suggest button{border:1px solid var(--border);font-size:.8125rem;font-weight:500;padding:7px 11px;min-height:32px;border-radius:24px;color:var(--accent);background:var(--bg)}
+#suggest button:hover{border-color:var(--violet);background:var(--tint)}
+#composer{display:flex;align-items:flex-end;gap:8px;border:1px solid #9981e6a8;box-shadow:0 2px 8px #5535a80c;border-radius:15px;background:var(--bg);padding:11px 10px 10px 14px}
+#composer:focus-within{box-shadow:0 0 0 3px #835ee41a;border-color:var(--violet)}
+#message{border:0;background:none;line-height:1.48;resize:none;margin:0;padding:3px 0;outline:none;min-height:59px;max-height:125px;min-width:0;flex:1;scrollbar-width:thin}
+#message::placeholder{color:var(--soft)}
+#send{width:35px;height:35px;border-radius:11px;padding:0;flex:none}
+#send:disabled{opacity:.65}
+#send svg{width:18px;height:18px}
+#privacy{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.785rem;color:var(--soft)}
+#privacy svg{width:14px;height:14px}
+@media(min-width:1040px){
+body.chatting{padding-right:var(--panel)}
+.chatting .wrap{width:min(1180px,91%)}
+.chatting .nav{gap:clamp(18px,2.5vw,60px)}
+.chatting .tabset{gap:clamp(14px,1.6vw,32px)}
+.chatting .main{grid-template-columns:clamp(205px,17vw,254px) minmax(0,1fr);gap:clamp(22px,2vw,40px)}
+.chatting aside{padding-right:clamp(18px,1.65vw,30px)}
+.chatting .hero .wrap{padding:29px 0 23px}
+.chatting .hero h1{font-size:2.43rem}
+.chatting #assist{font-weight:600}
+.chatting #toast{left:calc((100% - var(--panel))/2)}
 }
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-margin: 0; background: var(--bg); color: var(--text);
-font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+@media(min-width:1040px) and (max-width:1250px){
+.chatting .tabset svg,.chatting #help,.chatting .guide svg{display:none}
+.chatting .brand{font-size:1.18rem;gap:6px}
+.chatting .brand svg{width:30px}
+.chatting .nav{gap:20px}
+.chatting .tabset{gap:16px}
+.chatting .tabset button{font-size:.89rem}
+.chatting .navigation{gap:0}
+.chatting .guide{font-size:.76rem;padding-inline:8px}
+.chatting .main{grid-template-columns:190px minmax(0,1fr);gap:20px}
+.chatting .filter{font-size:.85rem;gap:6px}
+.chatting .toolbar .tools{gap:3px}
+.chatting #export{padding:0 10px}
+.chatting .outline{gap:5px}
+.chatting .paper{font-size:1.06rem}
+.chatting article{gap:10px}
+.chatting .meta{gap:6px}
+.chatting .actions{gap:18px}
 }
-h1, h2, h3 { margin: 0; line-height: 1.25; }
-a { color: var(--accent); }
-a:hover { color: var(--accent-hover); }
-:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 8px; }
-/* top bar */
-.topbar {
-position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface) 92%, transparent);
-backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line);
+@media(max-width:1039px){
+body.chatting{overflow:hidden}
+#chatPanel{width:min(480px,100vw);box-shadow:-15px 0 45px #25175114}
+#chatBack{position:fixed;inset:0;background:#16132944;backdrop-filter:blur(2px);z-index:7}
+#toast{max-width:92vw}
 }
-.topbar-inner { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
-.logo {
-width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-background: linear-gradient(135deg, #2f5383, #1e3a5f); color: #fff; font-weight: 800; font-size: 16px;
-box-shadow: 0 4px 12px rgba(30, 58, 95, .35);
+@media(max-width:540px){
+#chatPanel{border:0;width:100vw}
+#chatHead{min-height:60px;padding:0 14px 0 17px;gap:8px}
+#chatHead h2{font-size:1.06rem}
+.badgeAI{height:32px;width:32px}
+#dialogue{padding:15px 16px}
+#chatFoot{padding:9px 15px max(12px,env(safe-area-inset-bottom))}
+#message{min-height:45px}
+#suggest{gap:6px;flex-wrap:nowrap;overflow:auto;scrollbar-width:none}
+#suggest button{font-size:.8rem;padding:6px 9px}
+#draft{padding:11px 13px 13px}
+#messages>div+div{margin-top:15px}
+#draftText{font-size:.82rem}
+.bubble,.reply{font-size:.95rem}
 }
-.brand-name { font-weight: 700; font-size: 1rem; }
-.brand-tag { color: var(--muted); font-size: .82rem; }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.spacer { flex: 1; }
-.pill {
-font-size: .75rem; font-weight: 600; color: var(--accent); background: var(--accent-soft);
-padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+@media(max-height:790px){
+#chatHead{min-height:58px}
+#dialogue{padding-top:12px;padding-bottom:6px}
+.providerLabel{margin-bottom:12px}
+#messages>div+div{margin-top:12px}
+.bubble{padding:9px 13px}
+#chatFoot{padding-top:8px;padding-bottom:10px}
+#composer{padding-block:8px}
+#message{min-height:37px}
+#draft{margin-top:10px;padding:9px 12px 12px}
+#draftText{margin:6px 0 8px;line-height:1.46}
+#draft .line:last-child{padding-top:10px}
 }
-/* layout */
-.layout { max-width: 1200px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; }
-.col-left, .col-right { display: grid; gap: 20px; align-content: start; min-width: 0; }
-@media (min-width: 980px) {
-.layout { grid-template-columns: 380px minmax(0, 1fr); align-items: start; }
-.col-left { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow: auto; padding-right: 4px; }
+@media(max-height:510px){#suggest,.providerLabel{display:none}#chatHead{min-height:47px}#privacy{margin-top:4px}#chatFoot{padding:6px 12px}}
+@media print{#chatPanel,#chatBack{display:none}body.chatting{padding:0}}
+:root{--back:#f7f7fb;--violet:#6846de;--accent:#5a3ac9}
+.dark{--back:#10101c;--violet:#b39fff;--accent:#c0b0ff}
+body{background:var(--back)}
+#app{container-type:inline-size}
+.wrap,.chatting .wrap,.hero{width:min(1200px,92%);margin-inline:auto}
+.brand svg{width:31px}
+.nav{height:70px}
+.hero{background:linear-gradient(104deg,#25213e,#362e55);border:0;border-radius:22px;margin-top:26px;box-shadow:0 4px 12px #1f175d06}
+.hero .wrap,.chatting .hero .wrap{width:auto;margin:0;padding:34px 40px 31px}
+.hero h1,.chatting .hero h1{font:630 2.2rem/1.14 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;letter-spacing:-.044em;color:white}
+#art{opacity:1}
+.hero form{width:66%;max-width:735px;margin:19px 0 15px;border-radius:13px;box-shadow:0 5px 14px #100d3926;padding:6px 7px 6px 18px;border:1px solid #ffffff38}
+.hero form:focus-within{box-shadow:0 0 0 3px #ccc3ff80}
+.hero form .primary{height:43px;padding-inline:24px;font-size:.975rem}
+.hero #query{font-size:1.03rem}
+.hero .actions{gap:23px;justify-content:flex-start}
+.actions .divide{display:none}
+.hero .actions button{height:35px;font-size:.9rem;font-weight:500;gap:7px;color:#f6f4ff;text-shadow:0 1px 5px #1b164955}
+.hero .actions button:hover{color:white;text-decoration:underline}
+#assist{background:#ffffff1c;border:1px solid #ffffff51;border-radius:9px;color:white;padding-inline:13px;font-weight:560;text-decoration:none}
+#assist:hover,#assist[aria-expanded=true]{background:#ffffff36}
+#assist svg{color:#efe6ff}
+.hero button:focus-visible{outline-color:#dccfff}
+.main,.chatting .main{display:block;margin-top:29px}
+.main aside{display:none}
+.main aside.opened,.chatting .main aside.opened{display:block;position:fixed;inset:0 auto 0 0;z-index:15;padding:19px 25px 24px;width:min(358px,92vw);background:var(--bg);overflow:auto;box-shadow:8px 0 24px #21155215}
+#shade{position:fixed;inset:0;z-index:14}
+#apply{display:flex;width:100%;margin:12px 0;position:sticky;bottom:0}
+#showfilters,#closefilters{display:inline-flex}
+.toolbar,.toolbar .tools{gap:10px}
+.toolbar{display:flex;align-items:center;margin-bottom:19px;flex-wrap:wrap}
+.toolbar .tools{display:flex;align-items:center;flex-wrap:wrap}
+#heading{font-size:1.43rem;letter-spacing:-.04em;margin-right:auto}
+.toolbar .outline,.toolbar .sort select,.chatting .toolbar .outline{height:38px;background:var(--bg);border:1px solid var(--line);border-radius:9px;font-size:.89rem;box-shadow:0 1px 2px #19162c06;color:var(--ink);font-weight:500}
+.toolbar .outline,.chatting .toolbar .outline{padding:0 13px;gap:7px}
+.toolbar .outline:hover,.toolbar .sort select:hover{border-color:var(--bar)}
+.toolbar .sort{display:inline-flex}.toolbar .sort select{padding:0 30px 0 12px}
+.toolbar .outline svg{width:17px;display:block}
+#showfilters{margin-left:0}
+#showfilters.active{color:var(--accent);background:var(--tint);border-color:var(--bar)}
+.views{display:flex;align-items:center;padding:3px;gap:2px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.views .icon{width:32px;height:30px;border-radius:6px}
+.views .icon svg{width:17px}
+.bulk{height:auto;min-height:0;margin:0;gap:12px;border:0}
+.bulk label{gap:8px;padding-right:7px}
+#add{color:var(--accent)}
+#results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+article,.chatting article{display:flex;flex-direction:column;align-items:stretch;position:relative;padding:20px 21px 16px;gap:0;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #1d194206;transition:box-shadow .17s,border-color .17s}
+article:hover{border-color:#ad9bd98c;box-shadow:0 5px 18px #28184b0b}
+article:has(input:checked){border-color:var(--violet);box-shadow:0 0 0 1px var(--violet)}
+article .icon,.compact article .icon{position:static;margin:0 -6px 0 0;width:32px;height:30px;color:var(--soft)}
+article .icon:hover,article .saved{color:var(--violet)}
+.meta,.chatting .meta{padding:0;justify-content:space-between;gap:4px;flex-wrap:nowrap}
+.meta .tag{font-size:.79rem;line-height:1.4;display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;font-weight:550;flex-basis:auto}
+.tag svg{width:15px;height:15px;stroke-width:1.9}
+.paper,.chatting .paper{font-size:1.145rem;font-weight:630;line-height:1.34;margin:14px 0 10px;letter-spacing:-.023em}
+.by,.source{font-size:.885rem;line-height:1.52;color:var(--second)}
+.source{color:var(--soft);margin:2px 0 19px}
+.abstract{margin:0 0 16px;font-size:.94rem}
+.rowlinks{display:flex;align-items:center;gap:18px;margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+.rowlinks label{display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:auto;font-size:.83rem;color:var(--soft)}
+.rowlinks label:hover{color:var(--accent)}
+.rowlinks input[type=checkbox]{width:16px;height:16px}
+#results.compact{grid-template-columns:1fr;gap:10px}
+.compact article{display:grid;grid-template-columns:180px minmax(0,1fr) auto;align-items:center;padding:15px 18px;column-gap:12px}
+.compact .meta{grid-column:1;grid-row:1/3;justify-content:flex-start}
+.compact .paper{font-size:1rem;margin:0;grid-column:2;grid-row:1}
+.compact .source{grid-column:2;grid-row:2;margin:4px 0 0}
+.compact .rowlinks{display:flex;grid-column:3;grid-row:1/3;padding:0;margin:0;border:0}
+.compact .rowlinks label span{display:none}
+.compact .abstract{grid-column:2/4;margin:10px 0 0}
+.empty{grid-column:1/-1}
+#history{max-width:940px}
+#history h2{margin-bottom:10px}
+.historyitem{background:var(--bg);padding:16px 18px;border-radius:12px;margin-bottom:9px;border:1px solid var(--line)}
+#chatPanel{z-index:12}
+#chatBack{z-index:11}
+#toast{z-index:19}
+@media(min-width:1040px){
+ .chatting #chatPanel{inset:12px 12px 12px auto;width:calc(var(--panel) - 14px);height:calc(100dvh - 24px);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 12px 32px #17153513}
+ .chatting .hero,.chatting .wrap{width:93%}
+ .chatting .nav{gap:22px}.chatting .tabset{gap:17px}
 }
-/* cards */
-.card {
-background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-box-shadow: var(--shadow); padding: 18px;
+@container(max-width:1080px){
+ #results:not(.compact){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .hero .wrap,.chatting .hero .wrap{padding:28px}
+ .hero form{width:75%}.hero .actions{gap:18px}
+ .toolbar .tools{gap:7px}
+ .compact article{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+ .compact .meta{grid-row:1;grid-column:1/-1;justify-content:space-between}
+ .compact .paper{grid-column:1/3;grid-row:2}
+ .compact .source{grid-column:1;grid-row:3}
+ .compact .rowlinks{grid-row:3;grid-column:2}
+ .compact .abstract{grid-column:1/-1}
 }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.card h2 { font-size: 1rem; font-weight: 650; }
-.card-sub { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
-/* notice */
-.notice {
-background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-color: var(--text); border-radius: 12px; padding: 12px 14px; font-size: .9rem;
+@container(max-width:895px){
+ .toolbar{gap:12px}
+ .toolbar .tools{width:100%}
+ .toolbar .tools .views{margin-left:auto}
+ .hero h1,.chatting .hero h1{font-size:2rem}
+ .hero form{width:84%}
+ .hero .actions{gap:17px}
+ article,.chatting article{padding:15px 16px}
+ .paper,.chatting .paper{font-size:1.065rem}
+ .compact .paper{font-size:1rem}
+ .rowlinks{gap:14px}
+ .rowlinks label span{display:none}
+ #heading{font-size:1.28rem}
+ .bulk label{padding:0}
 }
-.notice strong { font-weight: 700; }
-/* form controls */
-form { margin: 0; }
-.form { display: grid; gap: 14px; }
-.field { display: grid; gap: 6px; min-width: 0; }
-.field > label, legend { font-size: .82rem; font-weight: 600; color: var(--text); }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-input[type=text], input[type=number], input[type=password], select, textarea {
-width: 100%; height: 40px; padding: 0 12px; font: inherit; color: var(--text);
-background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-transition: border-color .15s, box-shadow .15s;
+@container(max-width:685px){
+ #results:not(.compact){grid-template-columns:1fr;gap:12px}
+ .hero{margin-top:16px;border-radius:17px}
+ .hero .wrap{padding:25px 17px 18px}
+ .hero h1{font-size:1.75rem}
+ .hero form{width:100%;margin:20px 0 12px;padding:5px 6px 5px 12px;gap:4px}
+ .hero form .primary{height:38px;font-size:.9rem;padding:0 13px}
+ .hero #query{font-size:1rem}
+ .hero .actions{justify-content:space-between;gap:6px}
+ .hero .actions button{font-size:.81rem;gap:4px;height:32px}
+ #assist{padding:0 8px}
+ .actions #save svg{display:none}
+ .main{margin-top:21px}
+ #heading{font-size:1.19rem}
+ .toolbar{margin-bottom:13px}
+ .toolbar .outline{padding:0 10px}
+ .toolbar .sort select{padding-left:10px;padding-right:24px}
+ .toolbar .outline,.toolbar .sort select,.bulk,.bulk button{font-size:.84rem}
+ .views .icon{width:28px}
+ .rowlinks label span{display:inline}
+ .paper{margin:10px 0 6px}
+ .source{margin-bottom:14px}
+ .compact article{padding:12px 14px}
+ .compact .rowlinks{gap:10px}
+ .compact .rowlinks button{font-size:.815rem}
+ .compact .source{font-size:.8rem}
 }
-textarea { height: auto; min-height: 84px; padding: 10px 12px; resize: vertical; }
-input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
-select { appearance: auto; }
-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
-.hint { color: var(--muted); font-size: .8rem; margin: 0; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* query box wraps long searches onto new lines */
-#q { height: auto; min-height: 44px; padding: 9px 12px; line-height: 1.45; resize: vertical;
-white-space: pre-wrap; overflow-wrap: anywhere; }
-/* chips for article types */
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
-padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: .84rem; color: var(--text);
-background: var(--surface); transition: all .15s;
+@container(max-width:495px){
+ .hero .actions button:not(#assist) svg{display:none}
+ .hero form .primary svg{display:block;width:19px;height:19px}
+ .hero form .primary span{display:none}
+ .hero form .primary{padding:0 10px}
+ .toolbar .tools{gap:6px}
+ #export svg:last-child{display:none}
+ .toolbar .outline{padding:0 8px;gap:5px}
+ #export{order:4}
+ .views .icon{width:26px}
+ .views .icon svg{width:16px}
+ .toolbar .sort select{max-width:112px;padding-left:7px}
+ .toolbar .sort svg{right:5px}
+ .bulk{gap:7px}.bulk label{gap:5px}
+ .bulk button{font-size:.8rem}
+ .compact .rowlinks button svg{display:none}
 }
-.chip:hover { border-color: var(--accent); }
-.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-.chip:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
-.chip:has(input:focus-visible) { box-shadow: var(--focus); }
-/* buttons */
-button {
-font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; height: 38px; padding: 0 14px;
-border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
-transition: background .15s, border-color .15s, color .15s; white-space: nowrap;
+@container(max-width:407px){
+ .hero .wrap{padding:22px 12px 15px}
+ .hero .actions button{font-size:.78rem}
+ #assist{padding:0 6px}
+ #assist svg{width:14px}
+ .toolbar .outline svg{display:none}
+ .views{gap:0}
+ .toolbar .tools{gap:5px}
+ .hero form{margin:17px 0 11px}
+ .hero h1{font-size:1.58rem}
 }
-button:hover { background: var(--surface-2); }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-button.secondary { color: var(--text); }
-button:disabled { opacity: .55; cursor: not-allowed; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.actions .primary { flex: 1 1 auto; }
-/* settings */
-.settings { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
-.settings > summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--muted); list-style: none; }
-.settings > summary::-webkit-details-marker { display: none; }
-.settings > summary::after { content: "+"; float: right; color: var(--muted); }
-.settings[open] > summary::after { content: "\2212"; }
-.settings .form { margin-top: 12px; }
-.check-row { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
-.check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
-/* AI chat */
-.chatbox { background: var(--well); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 20px; display: grid; gap: 16px; }
-.chatbox .chat { margin: 0; max-height: 360px; overflow: auto; padding-right: 2px; }
-.chatbox .form { gap: 10px; margin-top: 16px; }
-#chatIn { min-height: 44px; max-height: 220px; resize: none; overflow-y: auto; line-height: 1.45; padding: 10px 12px; }
-.chat { display: grid; gap: 10px; margin: 12px 0; max-height: 360px; overflow: auto; padding-right: 2px; }
-.chat:empty { display: none; }
-.msg { font-size: .92rem; border-radius: 12px; padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); }
-.msg p { margin: 0; white-space: pre-wrap; }
-.msg.user { background: var(--accent); border-color: var(--accent); color: var(--on-accent); justify-self: end; max-width: 88%; }
-.msg.assistant { justify-self: start; max-width: 100%; background: var(--surface-2); border-left: 3px solid var(--accent); }
-.msg.err { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 40%, transparent); color: var(--danger); }
-.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.btns button { height: 32px; font-size: .82rem; padding: 0 12px; }
-pre.q {
-background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
-margin: 8px 0 0; white-space: pre-wrap; word-break: break-word;
-font: .84rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+@container(max-width:355px){
+ .hero .actions{flex-wrap:wrap}
+ .hero .actions button{font-size:.75rem}
+ .hero .actions button:not(#assist){font-size:0;min-width:36px}
+ .hero .actions button:not(#assist) svg{display:inline;width:18px;height:18px}
+ .toolbar .tools{flex-wrap:wrap}.views{order:5}
+ .toolbar .sort select{max-width:97px}
+ .rowlinks label span{display:none}
 }
-.checkout, .check {
-background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
-padding: 10px 12px; margin-top: 8px; font-size: .88rem;
-}
-.checkout ul, .check ul { margin: 6px 0; padding-left: 18px; }
-.checkout p, .check p { margin: 0; }
-.ok { color: var(--ok); }
-.bad { color: var(--danger); }
-.checkout pre, .check pre { white-space: pre-wrap; word-break: break-word; font-size: .8rem; margin: 6px 0 0; }
-.check summary, .checkout summary { cursor: pointer; color: var(--accent); margin-top: 6px; }
-/* results */
-.results-head { display: grid; gap: 10px; margin-bottom: 12px; }
-#status { color: var(--muted); font-size: .9rem; min-height: 1.4em; }
-#status.error { color: var(--danger); }
-.toolbar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; }
-.toolbar.on { display: flex; }
-.toolbar .grow { flex: 1 1 auto; color: var(--muted); font-size: .88rem; }
-ol#results { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-li.result {
-display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 16px;
-background: var(--surface); border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s;
-}
-li.result:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-li.result input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--accent); }
-.title { font-size: 1rem; font-weight: 650; line-height: 1.35; margin: 0 0 4px; }
-.title a { color: var(--text); text-decoration: none; }
-.title a:hover { color: var(--accent); text-decoration: underline; }
-.meta { color: var(--muted); font-size: .88rem; margin: 0; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.tag {
-font-size: .74rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
-background: var(--accent-soft); color: var(--accent);
-}
-details { margin-top: 8px; }
-details summary { cursor: pointer; color: var(--accent); font-size: .86rem; font-weight: 600; }
-.abs { font-size: .9rem; margin: 8px 0 0; white-space: pre-wrap; color: var(--text); }
-.abs b { font-weight: 650; }
-.links { font-size: .82rem; color: var(--muted); margin-top: 8px; }
-.links a { font-weight: 600; }
-.empty {
-text-align: center; color: var(--muted); padding: 36px 12px; border: 1px dashed var(--line); border-radius: 12px; font-size: .92rem;
-}
-footer { color: var(--muted); font-size: .8rem; line-height: 1.6; padding: 0 4px 24px; }
-footer p { margin: 0 0 4px; }
-.theme-switch { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
-.theme-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.theme-switch .track { position: relative; width: 38px; height: 22px; border-radius: 999px; background: var(--line); transition: background .2s; }
-.theme-switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
-.theme-switch input:checked + .track { background: var(--accent); }
-.theme-switch input:checked + .track::after { transform: translateX(16px); }
-.theme-switch input:focus-visible + .track { box-shadow: var(--focus); }
-/* welcome dialog */
-dialog.welcome {
-border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text);
-box-shadow: 0 20px 50px rgba(15, 23, 42, .25); padding: 24px; max-width: min(440px, calc(100vw - 32px));
-}
-dialog.welcome::backdrop { background: rgba(15, 23, 42, .45); }
-dialog.welcome h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
-dialog.welcome p { margin: 0 0 16px; color: var(--muted); font-size: .95rem; }
-dialog.welcome .actions { justify-content: flex-end; }
-@media (max-width: 520px) {
-.layout { padding: 14px; gap: 14px; }
-.card { padding: 14px; }
-.grid2 { grid-template-columns: 1fr; }
-.brand-tag { display: none; }
-.pill { display: none; }
-.topbar-inner { padding: 10px 14px; }
-}
+@media print{#results{display:block}.main aside,#chatPanel,#chatBack{display:none}article{margin-bottom:14px}}
+#query{margin:0;resize:none;box-sizing:border-box;line-height:1.38;overflow-y:auto;max-height:6.95em;scrollbar-width:thin;scrollbar-color:var(--bar) transparent}
+.hero form{align-items:center}
+@container(min-width:686px) and (max-width:895px){.hero form{width:75%}}
+@container(min-width:896px) and (max-width:1080px){.hero form{width:70%}}
+@container(max-width:685px){.nav{height:auto}.hero form>svg{display:none}}
+@container(max-width:495px){.toolbar .tools{justify-content:space-between}.toolbar .tools .views{margin-left:0}}
+.hint,#status{font-size:.89rem;color:var(--second);margin:0 0 12px}
+#status:not([hidden]){padding:12px;border-radius:10px;background:var(--tint);overflow-wrap:anywhere}
+#status.error,.bad,.dark .bad{color:#ac243c}
+.dark .bad,.dark #status.error{color:#ffabb4}
+#results{overflow-wrap:anywhere}
+.paper{overflow-wrap:anywhere}
+.source a,dialog a,.ext{color:var(--accent);text-decoration:none}
+.source a:hover,dialog a:hover{text-decoration:underline}
+.source{font-size:.865rem}
+.abstract{white-space:pre-line}
+#draftInfo{overflow-wrap:anywhere;white-space:pre-line}
+#matchCount{font-size:.82rem;color:var(--second)}
+#dialog details{margin:12px 0}
+#dialog summary{cursor:pointer;color:var(--accent)}
+#dialog pre{font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.start{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.start button{white-space:normal;text-align:left;height:auto;padding:12px 14px}
+.start p{flex-basis:100%;color:var(--soft);font-size:.94rem;margin-bottom:4px}
+#apply{box-shadow:0 0 0 8px var(--bg)}
+#chatPanel .reply p{min-width:0}
+#heading{overflow-wrap:anywhere}
+#draftText{max-height:240px;overflow:auto}
+#suggest:empty{display:none}
+#privacy{line-height:1.3}
+#save:disabled,#check:disabled{opacity:.75}
+#results[aria-busy=true]{opacity:.65}
+#hero button:disabled{cursor:wait}
+#filters .years select{cursor:pointer}
+#filters h3{margin-bottom:9px}
+#filters .bars:empty{display:none}
+#dialog label{display:block;margin:12px 0}
+#dialog input:not([type=checkbox]),#dialog select{width:100%;background:var(--wash);border:1px solid var(--border);padding:10px 12px;border-radius:8px;color:var(--ink)}
+#dialog input[type=checkbox]{vertical-align:middle}
+#settingsButton{font-size:.81rem;margin:0 0 9px}
+#settings{display:grid;gap:13px}
+#settings label{font-size:.91rem}
+#settings select,#settings input:not([type=checkbox]){display:block;width:100%;padding:9px 11px;margin-top:4px;border-radius:9px;border:1px solid var(--border);background:var(--bg);font-size:1rem}
+#settings .hint{margin:0}
 </style>
 </head>
-<body>
-<dialog class="welcome" id="welcome" aria-labelledby="welcomeTitle">
-<h2 id="welcomeTitle">Welcome to MiniResearch</h2>
-<p>Personal web app for building a PubMed reading list. Search PubMed, pick the articles you want, and export them for EndNote, Zotero, or a spreadsheet.</p>
-<div class="actions"><button class="primary" id="welcomeOk" type="button">Get started</button></div>
-</dialog>
-<header class="topbar">
-<div class="topbar-inner">
-<div class="brand">
-<span class="logo" aria-hidden="true">M</span>
-<div>
-<div class="brand-name">MiniResearch</div>
-<div class="brand-tag">Personal PubMed reading list builder</div>
-</div>
-</div>
-<div class="spacer"></div>
-<label class="theme-switch" title="Switch between light and dark mode"><input type="checkbox" id="themeSwitch" aria-label="Dark mode"><span class="track" aria-hidden="true"></span><span>Dark mode</span></label>
-<span class="pill">Free NCBI PubMed data</span>
-</div>
-</header>
-<main class="layout">
-<aside class="col-left" aria-label="Search and AI helper">
-<section class="card" aria-labelledby="helperTitle">
-<div class="card-head">
-<h2 id="helperTitle">AI query helper</h2>
-<span class="pill">Gemini or Claude</span>
-</div>
-<p class="card-sub">Describe your topic in plain language. The helper suggests a PubMed query, runs it against PubMed. Review every query before relying on it.</p>
-<div class="chatbox">
-<div id="chat" class="chat" aria-live="polite"></div>
-<form id="chatForm" class="form" autocomplete="off">
-<label for="chatIn" class="sr">Describe your research topic</label>
-<textarea id="chatIn" rows="1" maxlength="1500"
-placeholder="e.g. Do anxiety or depression increase the chance that adults with jaw joint disorders need surgery?"></textarea>
-<div class="actions">
-<button class="primary" id="chatSend" type="submit">Send</button>
-<button class="secondary" id="chatClear" type="button">New chat</button>
-</div>
-</form>
-</div>
-<details class="settings" id="aiSettings">
-<summary>AI settings and your API key</summary>
-<div class="form">
-<div class="grid2">
-<div class="field"><label for="provider">AI model</label>
-<select id="provider">
-<option value="gemini">Google Gemini (free tier available)</option>
-<option value="claude">Anthropic Claude (paid)</option>
-</select></div>
-<div class="field"><label for="model">Model name</label>
-<input id="model" type="text" spellcheck="false"></div>
-</div>
-<div class="field"><label for="apiKey" id="keyLabel">Google Gemini API key</label>
-<input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..."></div>
-<p class="hint" id="keyHelp"></p>
-<label class="check-row"><input type="checkbox" id="remember"> Remember API key on this device</label>
-<p class="hint">Your key stays in this browser. Free tiers may let the model use submitted text to improve its products, so check the provider's current terms. Do not remember your key on a shared computer.</p>
-</div>
-</details>
+<body><div id="app">
+<header><div class="wrap nav">
+<button class="brand" data-tab="search"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#6541D8" d="M1 7q10 0 16 6v20Q10 27 1 27Z"/><path fill="#9d84fa" d="M35 7q-10 0-16 6v20q7-6 16-6Z"/><path fill="#7956ea" d="M18 10C14 7 10 5 6 5V1q7 1 12 5 5-4 12-5v4q-6 1-12 5"/><path fill="#4c28b8" d="M19 33V20q8-9 16-13-13 13-16 26"/></svg>MiniResearch</button>
+<nav class="tabset" aria-label="Workspace">
+<button data-tab="search" aria-current="true"><i data-i="search"></i>Search</button>
+<button data-tab="list"><i data-i="bookmark"></i>Reading list <span class="counter" id="count">0</span></button>
+<button data-tab="history"><i data-i="history"></i>History</button>
+</nav>
+<div class="navigation"><button class="guide" id="guide"><i data-i="book"></i>Search tips</button><button class="icon" id="theme" aria-label="Switch color theme"><i data-i="moon"></i></button><button class="icon" id="help" aria-label="Help and privacy"><i data-i="help"></i></button></div>
+</div></header>
+<div class="hero" id="hero"><canvas id="art" aria-hidden="true"></canvas>
+<div class="wrap">
+<h1>Explore papers</h1>
+<form id="search"><i data-i="search"></i><textarea rows="1" id="query" maxlength="1000" required aria-label="PubMed query" placeholder="Search titles and topics" autocomplete="off" spellcheck="false"></textarea><button type="button" id="clear" hidden class="icon" aria-label="Clear query"><i data-i="x"></i></button><button class="primary" aria-label="Search"><i data-i="search"></i><span>Search</span></button></form>
+<div class="actions"><button id="assist" aria-expanded="false" aria-controls="chatPanel"><i data-i="spark"></i>Query Assistant</button><span class="divide"></span><button id="check" title="Check query"><i data-i="check"></i>Check query</button><button id="save" title="Save search"><i data-i="save"></i>Save search</button></div>
+</div></div>
+<main class="main wrap" id="workspace">
+<div id="shade" hidden></div>
+<aside id="filters" aria-label="Filters">
+<div class="line"><h2><i data-i="sliders"></i>Filters</h2><button class="link" id="reset">Reset all</button><button class="icon" id="closefilters" aria-label="Close filters"><i data-i="x"></i></button></div>
+<section class="group"><h3>Publication year</h3>
+<p class="hint" id="distribution">Counts reflect loaded papers.</p><div class="bars" id="bars" aria-label="Articles by year"></div>
+<div class="range"><div id="track"></div><input type="range" aria-label="Start year" min="1900" max="2100" value="1900" id="low"><input type="range" aria-label="End year" min="1900" max="2100" value="2100" id="high"></div>
+<div class="years"><select id="from" aria-label="From year"></select>–<select id="to" aria-label="To year"></select></div>
 </section>
-<section class="card" aria-labelledby="searchTitle">
-<div class="card-head"><h2 id="searchTitle">Search PubMed</h2></div>
-<form id="searchForm" class="form" autocomplete="off">
-<div class="field">
-<label for="q">Query</label>
-<textarea id="q" rows="2" required spellcheck="false"
-placeholder='e.g. "Temporomandibular Joint Disorders"[MeSH] AND (anxiety OR depression)'></textarea>
-<p class="hint">PubMed syntax works: MeSH terms, [tiab] fields, AND / OR / NOT, quotes.</p>
-</div>
-<div class="grid2">
-<div class="field"><label for="from">From year</label><input id="from" type="number" min="1900" max="2100" placeholder="2015"></div>
-<div class="field"><label for="to">To year</label><input id="to" type="number" min="1900" max="2100" placeholder="2026"></div>
-</div>
-<div class="grid2">
-<div class="field">
-<label for="sort">Sort by</label>
-<select id="sort">
-<option value="relevance">Best match</option>
-<option value="pub_date">Most recent</option>
-</select>
-</div>
-<div class="field">
-<label for="max">Max results</label>
-<select id="max"><option>20</option><option selected>50</option><option>100</option></select>
-</div>
-</div>
-<fieldset>
-<legend>Article type</legend>
-<div class="chips" id="types">
-<label class="chip"><input type="checkbox" value="Systematic Review[pt]">Systematic review</label>
-<label class="chip"><input type="checkbox" value="Meta-Analysis[pt]">Meta-analysis</label>
-<label class="chip"><input type="checkbox" value="Review[pt]">Review</label>
-<label class="chip"><input type="checkbox" value="Randomized Controlled Trial[pt]">Randomized trial</label>
-<label class="chip"><input type="checkbox" value="Clinical Trial[pt]">Clinical trial</label>
-<label class="chip"><input type="checkbox" value="Case Reports[pt]">Case report</label>
-</div>
-</fieldset>
-<div class="actions">
-<button class="primary" id="go" type="submit">Search PubMed</button>
-<button class="secondary" id="chk" type="button">Check query</button>
-</div>
-</form>
-<div id="checkOut" class="checkout" hidden aria-live="polite"></div>
-</section>
-</aside>
-<section class="col-right" aria-label="Results">
-<div class="notice" role="note">
-<strong>This web app runs on NCBI PubMed database.</strong> Verify every citation against the publisher or PubMed.
-</div>
-<section class="card" aria-labelledby="resultsTitle">
-<div class="results-head">
-<div class="card-head" style="margin-bottom:0">
-<h2 id="resultsTitle">Results</h2>
-</div>
-<div id="status" role="status" aria-live="polite"></div>
-<div class="toolbar" id="toolbar">
-<span class="grow" id="count"></span>
-<button type="button" class="secondary" id="selAll">Select all</button>
-<button type="button" class="secondary" id="selNone">Clear</button>
-<button type="button" class="secondary" id="dlRis">Export RIS</button>
-<button type="button" class="secondary" id="dlCsv">Export CSV</button>
-<button type="button" class="secondary" id="copyCit">Copy citations</button>
-</div>
-</div>
-<ol id="results"></ol>
-</section>
-<footer>
-<p>Data from NCBI PubMed via the public E-utilities API. Not affiliated with or endorsed by NCBI or the U.S. National Library of Medicine.</p>
-<p>MIT License. Copyright (c) 2026 Nicole Cheng.</p>
-</footer>
+<section class="group"><h3>Article type</h3><div id="types"></div></section>
+<section class="group"><h3>Results per batch</h3><div id="per" class="picker"><select id="max" aria-label="Results per batch"><option>20</option><option>50</option><option>100</option></select><i data-i="down"></i></div></section>
+<button id="apply" class="primary">Apply filters</button></aside>
+<section id="content">
+<div class="toolbar">
+<h2 id="heading" aria-live="polite"></h2>
+<div class="line bulk"><label><input type="checkbox" id="all"><span id="seltext">Select all</span></label><button id="add" class="link" hidden></button></div>
+<div class="tools">
+<button class="outline" id="showfilters" aria-expanded="false" aria-controls="filters"><i data-i="sliders"></i><span id="flabel">Filters</span></button>
+<span class="sort picker"><select aria-label="Sort results"><option>Best match</option><option>Newest first</option><option>Oldest loaded</option></select><i data-i="down"></i></span>
+<button id="export" class="outline"><i data-i="download"></i><span>Export</span><i data-i="down"></i></button>
+<div class="views"><button class="icon active" aria-pressed="true" aria-label="Grid view" title="Grid view" id="detailed"><i data-i="grid"></i></button><button class="icon" aria-pressed="false" aria-label="Compact list" title="Compact list" id="compact"><i data-i="list"></i></button></div>
+</div></div>
+<p id="status" role="status" hidden></p>
+<div id="results"></div><button class="outline" id="more" hidden>Show more</button>
 </section>
 </main>
-<script>
-(() => {
-"use strict";
-const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
-const TOOL = "pubmed_reading_list_builder";
-const $ = (id) => document.getElementById(id);
-const form = $("searchForm"), statusEl = $("status"), list = $("results"),
-toolbar = $("toolbar"), countEl = $("count"), goBtn = $("go");
-let articles = [];
-const setStatus = (msg, isErr = false) => {
-statusEl.textContent = msg; statusEl.className = isErr ? "error" : "";
+<section class="wrap" id="history" hidden></section>
+<footer class="wrap">Searches go to NCBI PubMed. Do not enter patient information. Verify citations before use.</footer>
+</div>
+<div id="chatBack" hidden></div>
+<section id="chatPanel" aria-labelledby="chatTitle" hidden>
+<div id="chatHead">
+<div class="badgeAI"><i data-i="spark"></i></div>
+<h2 id="chatTitle" class="grow">Query Assistant</h2>
+<button id="newChat" class="icon" aria-label="New chat" title="New chat"><i data-i="pencil"></i></button>
+<button id="hideChat" class="icon" aria-label="Close chat" title="Close chat"><i data-i="x"></i></button>
+</div>
+<div id="dialogue">
+<div class="providerLabel" id="providerLabel">Query Assistant</div>
+<div id="messages" role="log" aria-label="Conversation" aria-live="polite"></div>
+<div id="draft" hidden>
+<div class="line"><h3 class="grow">PubMed query</h3><button class="icon" id="undoChat" title="Undo last change" aria-label="Undo last change"><i data-i="undo"></i></button><button class="icon" id="copyDraft" title="Copy query" aria-label="Copy query"><i data-i="copy"></i></button></div>
+<code id="draftText"></code>
+<div id="draftInfo" role="status" hidden></div>
+<div class="line"><span id="matchCount"></span><button id="useQuery" class="primary">Use in search</button></div>
+</div>
+</div>
+<div id="chatFoot">
+<div id="suggest" aria-label="Suggested follow-ups"></div>
+<div id="composer">
+<textarea aria-label="Message the query assistant" rows="1" id="message" placeholder="Describe your research topic…" maxlength="1500"></textarea>
+<button id="send" class="primary" title="Send message" aria-label="Send message" disabled><i data-i="plane"></i></button>
+</div>
+<div id="privacy"><i data-i="shield"></i>No patient information</div>
+</div>
+</section>
+<dialog id="dialog" aria-labelledby="dialogtitle"><div class="line"><h2 id="dialogtitle"></h2><button class="icon" id="dismiss" aria-label="Close dialog"><i data-i="x"></i></button></div><div id="body"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script type="module">
+const SYSTEM = "You are an expert medical librarian who writes PubMed search strategies. Given a research topic, write ONE PubMed query. Split the topic into concepts. Join concepts with AND and synonyms inside a concept with OR. For each concept, pair a MeSH heading, written \"Heading Name\"[MeSH Terms], with free-text synonyms using \"phrase\"[tiab]. Use quotes for phrases and * truncation sparingly. Wrap each OR group in parentheses. Only use MeSH headings you are confident exist; the page verifies them. Do not claim you verified anything. Do not add date or article-type filters unless asked, because the page has filters for those. Reply with 1 to 3 short sentences explaining the strategy, then the final query alone in a fenced code block tagged pubmed. If the request is too vague, ask one short clarifying question and include no code block. Never request patient data. If the user includes personal health information, tell them to remove it and do not repeat it. Keep the query under 1000 characters. Refine the current query in follow-ups. If asked for an explanation, explain the current strategy without changing it."
+const ARTICLE_TYPES = {"Systematic review": "Systematic Review[pt]", "Meta-analysis": "Meta-Analysis[pt]", "Review": "Review[pt]", "Randomized trial": "Randomized Controlled Trial[pt]", "Clinical trial": "Clinical Trial[pt]", "Case report": "Case Reports[pt]"}
+const authorLine = (au) => {
+  if (!au.length) return "No authors listed";
+  return au.slice(0, 6).map(x => x.fore ? `${x.last} ${x.fore}` : x.last).join(", ") + (au.length > 6 ? ", et al." : "");
 };
-async function getJSON(url) {
-const r = await fetch(url);
-if (!r.ok) throw new Error(r.status === 429
-? "PubMed is rate limiting requests. Wait a few seconds and try again."
-: `PubMed returned an error (HTTP ${r.status}).`);
-return r.json();
+
+function download(name, text, mime) {
+  const blob = text instanceof Blob ? text : new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function buildTerm() {
-let term = $("q").value.trim();
-const types = [...document.querySelectorAll("#types input:checked")].map(c => c.value);
-if (types.length) term = `(${term}) AND (${types.join(" OR ")})`;
-const from = $("from").value.trim(), to = $("to").value.trim();
-if (from || to) term += ` AND ("${from || 1900}"[dp] : "${to || 3000}"[dp])`;
-return term;
+function toRIS(items) {
+  return items.map((a) => {
+    const L = ["TY  - JOUR", `TI  - ${a.title}`];
+    a.authors.forEach(x => L.push(`AU  - ${x.fore ? x.last + ", " + x.fore : x.last}`));
+    if (a.journal) L.push(`JO  - ${a.journal}`);
+    if (a.year) L.push(`PY  - ${a.year}`);
+    if (a.volume) L.push(`VL  - ${a.volume}`);
+    if (a.issue) L.push(`IS  - ${a.issue}`);
+    if (a.pages) { const [sp, ep] = a.pages.split("-"); L.push(`SP  - ${sp}`); if (ep) L.push(`EP  - ${ep}`); }
+    if (a.doi) L.push(`DO  - ${a.doi}`);
+    const ab = a.abstract.map(s => (s.label ? s.label + ": " : "") + s.text).join(" ");
+    if (ab) L.push(`AB  - ${ab}`);
+    L.push(`UR  - https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`, `AN  - ${a.pmid}`, "ER  - ");
+    return L.join("\r\n");
+  }).join("\r\n\r\n") + "\r\n";
 }
-async function search(e) {
-e.preventDefault();
-const term = buildTerm();
-goBtn.disabled = true; list.innerHTML = ""; toolbar.classList.remove("on");
-articles = [];
-try {
-setStatus("Searching PubMed...");
-const params = new URLSearchParams({
-db: "pubmed", term, retmode: "json", retmax: $("max").value,
-sort: $("sort").value, tool: TOOL
-});
-const s = await getJSON(EUTILS + "esearch.fcgi?" + params);
-const res = s.esearchresult || {};
-if (res.ERROR || (res.errorlist && res.errorlist.phrasesnotfound && !res.idlist.length)) {
-throw new Error("PubMed could not understand that query. Check the syntax and try again.");
+const csvCell = (v) => {
+  let s = String(v ?? "");
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // neutralize spreadsheet formulas
+  return `"${s.replace(/"/g, '""')}"`;
+};
+function toCSV(items) {
+  const head = ["PMID", "Title", "Authors", "Journal", "Year", "Volume", "Issue", "Pages", "DOI", "Types", "URL", "Abstract"];
+  const rows = items.map(a => [a.pmid, a.title, a.authors.map(x => x.fore ? `${x.last} ${x.fore}` : x.last).join("; "),
+    a.journal, a.year, a.volume, a.issue, a.pages, a.doi, a.types.join("; "),
+    `https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`, a.abstract.map(s => (s.label ? s.label + ": " : "") + s.text).join(" ")]);
+  return "﻿" + [head, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n");
 }
-const ids = res.idlist || [];
-const total = parseInt(res.count || "0", 10);
-if (!ids.length) { setStatus("No results. Try broader terms or fewer filters."); return; }
-setStatus(`Found ${total.toLocaleString()} articles. Loading the top ${ids.length}...`);
-const r = await fetch(EUTILS + "efetch.fcgi?" + new URLSearchParams({
-db: "pubmed", id: ids.join(","), retmode: "xml", tool: TOOL }));
-if (!r.ok) throw new Error(`PubMed returned an error (HTTP ${r.status}).`);
-const xml = new DOMParser().parseFromString(await r.text(), "text/xml");
-articles = parseArticles(xml);
-render();
-setStatus(total > ids.length
-? `Showing ${ids.length} of ${total.toLocaleString()} matches. Narrow your query to see others.`
-: `Showing all ${ids.length} matches.`);
-} catch (err) {
-const offline = err instanceof TypeError;
-setStatus(offline ? "Could not reach PubMed. Check your connection and try again." : err.message, true);
-} finally { goBtn.disabled = false; }
+/* Minimal PDF writer: plain text, Helvetica, Letter size, multiple pages. No libraries. */
+function toPDF(items) {
+  const W = 612, H = 792, M = 54, MAXC = 95;
+  const clean = (s) => String(s ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "?");
+  const wrap = (text, width) => {
+    const out = [];
+    clean(text).split(/\n+/).forEach((para) => {
+      let line = "";
+      para.split(/\s+/).forEach((w) => {
+        const next = line ? line + " " + w : w;
+        if (next.length > width && line) { out.push(line); line = w; } else { line = next; }
+      });
+      out.push(line);
+    });
+    return out;
+  };
+  const blocks = [{ t: "Reading list (PubMed)", b: true, s: 16, gap: 4 },
+                  { t: `${items.length} reference(s), exported ${new Date().toISOString().slice(0, 10)}`, s: 9, gap: 12 }];
+  items.forEach((a, i) => {
+    wrap(`${i + 1}. ${a.title}`, MAXC).forEach(t => blocks.push({ t, b: true, s: 10 }));
+    wrap(`${authorLine(a.authors)}. ${a.journal}${a.year ? ", " + a.year : ""}.`, MAXC).forEach(t => blocks.push({ t, s: 9 }));
+    const pubmedUrl = `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(a.pmid)}/`;
+    blocks.push({ t: `PubMed: ${pubmedUrl}`, s: 9, link: pubmedUrl, c: true });
+    if (a.doi) {
+      const doiUrl = "https://doi.org/" + a.doi.split("/").map(encodeURIComponent).join("/");
+      blocks.push({ t: `DOI: ${doiUrl}`, s: 9, link: doiUrl, c: true });
+    }
+    if (a.abstract.length) {
+      wrap(a.abstract.map(s => (s.label ? s.label + ": " : "") + s.text).join(" "), MAXC).forEach(t => blocks.push({ t, s: 9 }));
+    }
+    blocks.push({ t: "", s: 6, gap: 6 });
+  });
+
+  const pages = [[]];
+  let y = H - M;
+  blocks.forEach((bl) => {
+    const lh = bl.s * 1.4;
+    if (y - lh < M) { pages.push([]); y = H - M; }
+    if (bl.t) pages[pages.length - 1].push({ ...bl, y: y - bl.s });
+    y -= lh + (bl.gap || 0);
+  });
+
+  const esc = (s) => s.replace(/[\\()]/g, (m) => "\\" + m);
+  const objs = [];
+  const add = (s) => { objs.push(s); return objs.length; };
+  const catalogId = add(null), pagesId = add(null);
+  const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const kids = [];
+  pages.forEach((pg) => {
+    let content = "BT\n";
+    const annIds = [];
+    pg.forEach((l) => {
+      // link lines are blue; the rest of the text is black
+      content += `${l.c ? "0 0.25 0.6 rg" : "0 g"} /${l.b ? "F2" : "F1"} ${l.s} Tf 1 0 0 1 ${M} ${l.y.toFixed(1)} Tm (${esc(clean(l.t))}) Tj\n`;
+      if (l.link) {
+        // Estimated width (Helvetica averages about 0.55 em per character), slightly generous
+        const x2 = (M + clean(l.t).length * l.s * 0.55 + 2).toFixed(1);
+        annIds.push(add(`<< /Type /Annot /Subtype /Link /Rect [${M} ${(l.y - 2).toFixed(1)} ${x2} ${(l.y + l.s).toFixed(1)}] ` +
+                        `/Border [0 0 0] /A << /S /URI /URI (${esc(clean(l.link))}) >> >>`));
+      }
+    });
+    content += "ET";
+    const cId = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    const pId = add(null);
+    const annots = annIds.length ? ` /Annots [${annIds.map(i => i + " 0 R").join(" ")}]` : "";
+    objs[pId - 1] = `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] ` +
+                    `/Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >>${annots} /Contents ${cId} 0 R >>`;
+    kids.push(`${pId} 0 R`);
+  });
+  objs[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pages.length} >>`;
+
+  let out = "%PDF-1.4\n";
+  const offsets = [];
+  objs.forEach((o, i) => { offsets.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` +
+         offsets.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("") +
+         `trailer\n<< /Size ${objs.length + 1} /Root ${catalogId} 0 R >>\n` +
+         `startxref\n${xref}\n%%EOF\n`;
+  return new Blob([out], { type: "application/pdf" });
+}
+const citation = (a) => `${authorLine(a.authors)}. ${a.title}. ${a.journal}. ${a.year}` +
+  `${a.volume ? ";" + a.volume : ""}${a.issue ? "(" + a.issue + ")" : ""}${a.pages ? ":" + a.pages : ""}.` +
+  `${a.doi ? " doi:" + a.doi : ""} PMID: ${a.pmid}`;
+function exportPapers(format, items) {
+  if (format === 'ris') download('reading_list.ris', toRIS(items), 'application/x-research-info-systems');
+  if (format === 'csv') download('reading_list.csv', toCSV(items), 'text/csv;charset=utf-8');
+  if (format === 'pdf') download('reading_list.pdf', toPDF(items), 'application/pdf');
+}
+
+// GitHub Pages adapter. build_web.py shares the prompt and publication types with Python.
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+const cache = new Map()
+let nextRequest = Promise.resolve()
+
+async function request(url, options = {}) {
+  options.signal?.throwIfAborted()
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  const timer = setTimeout(abort, 35000)
+  options.signal?.addEventListener('abort', abort)
+  try {
+    const response = await fetch(url, {...options, signal:controller.signal, credentials:'omit', redirect:'error'})
+    return {status:response.status, ok:response.ok, text:await response.text()}
+  } catch (e) {
+    if (options.signal?.aborted) throw e
+    throw new Error('Could not reach ' + new URL(url).hostname + '. Check your connection and try again.')
+  } finally {
+    clearTimeout(timer)
+    options.signal?.removeEventListener('abort', abort)
+  }
+}
+
+async function ncbi(endpoint, params, signal) {
+  const url = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/' + endpoint + '.fcgi?' +
+    new URLSearchParams({...params, tool:'pubmed_reading_list_builder'})
+  for (let attempt=0; attempt<3; attempt++) {
+    // Share one queue between searches, draft checks and MeSH lookups.
+    const slot = nextRequest
+    nextRequest = slot.then(()=>sleep(380))
+    await slot
+    signal?.throwIfAborted()
+    const r = await request(url,{signal})
+    if (r.ok && r.text.trim()) return r.text
+    if (![429,500,502,503,504].includes(r.status) || attempt===2) {
+      throw new Error('PubMed request failed (' + r.status + '). Check the query and retry shortly.')
+    }
+    await sleep(1000 * (attempt+1))
+  }
+}
+
+const invalid = 'PubMed returned incomplete data. Please try again.'
+async function find(term, signal, options={}) {
+  const raw = await ncbi('esearch',{db:'pubmed',retmode:'json',retmax:0,term,...options},signal)
+  const result = JSON.parse(raw).esearchresult
+  if (!result || (!result.ERROR && !/^\d+$/.test(result.count))) throw new Error(invalid)
+  return result
 }
 const txt = (node, sel) => { const n = node.querySelector(sel); return n ? n.textContent.trim() : ""; };
 function parseArticles(xml) {
@@ -442,109 +768,6 @@ types: [...a.querySelectorAll("PublicationTypeList > PublicationType")].map(t =>
 };
 });
 }
-const authorLine = (au) => {
-if (!au.length) return "No authors listed";
-const names = au.slice(0, 6).map(x => x.fore ? `${x.last} ${x.fore}` : x.last);
-return names.join(", ") + (au.length > 6 ? ", et al." : "");
-};
-function render() {
-list.innerHTML = "";
-articles.forEach((a, i) => {
-const li = document.createElement("li"); li.className = "result";
-const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
-cb.dataset.i = i; cb.setAttribute("aria-label", `Select article ${i + 1}`);
-const body = document.createElement("div");
-const h = document.createElement("h3"); h.className = "title";
-const link = document.createElement("a");
-link.href = `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(a.pmid)}/`;
-link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = a.title || "(untitled)";
-h.appendChild(link);
-const meta = document.createElement("p"); meta.className = "meta";
-meta.textContent = `${authorLine(a.authors)}. ${a.journal}${a.year ? ", " + a.year : ""}.`;
-body.append(h, meta);
-const keep = a.types.filter(t => !/^(Journal Article|Research Support.*)$/.test(t)).slice(0, 4);
-if (keep.length) {
-const tags = document.createElement("div"); tags.className = "tags";
-keep.forEach(t => { const s = document.createElement("span"); s.className = "tag"; s.textContent = t; tags.appendChild(s); });
-body.appendChild(tags);
-}
-if (a.abstract.length) {
-const d = document.createElement("details");
-const sm = document.createElement("summary"); sm.textContent = "Abstract"; d.appendChild(sm);
-const p = document.createElement("p"); p.className = "abs";
-a.abstract.forEach((seg, k) => {
-if (seg.label) { const b = document.createElement("b"); b.textContent = seg.label + ": "; p.appendChild(b); }
-p.appendChild(document.createTextNode(seg.text + (k < a.abstract.length - 1 ? "\n\n" : "")));
-});
-d.appendChild(p); body.appendChild(d);
-}
-const links = document.createElement("div"); links.className = "links";
-links.appendChild(document.createTextNode(`PMID ${a.pmid}`));
-if (a.doi) {
-links.appendChild(document.createTextNode(" · "));
-const dl = document.createElement("a");
-dl.href = "https://doi.org/" + a.doi.split("/").map(encodeURIComponent).join("/");
-dl.target = "_blank"; dl.rel = "noopener noreferrer"; dl.textContent = "DOI " + a.doi;
-links.appendChild(dl);
-}
-body.appendChild(links);
-li.append(cb, body); list.appendChild(li);
-});
-toolbar.classList.add("on"); updateCount();
-}
-const selected = () => [...list.querySelectorAll("input[type=checkbox]:checked")].map(c => articles[+c.dataset.i]);
-const updateCount = () => { countEl.textContent = `${selected().length} of ${articles.length} selected`; };
-list.addEventListener("change", updateCount);
-$("selAll").onclick = () => { list.querySelectorAll("input[type=checkbox]").forEach(c => c.checked = true); updateCount(); };
-$("selNone").onclick = () => { list.querySelectorAll("input[type=checkbox]").forEach(c => c.checked = false); updateCount(); };
-function download(name, text, mime) {
-const url = URL.createObjectURL(new Blob([text], { type: mime }));
-const a = document.createElement("a"); a.href = url; a.download = name;
-document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-const needSel = () => { const s = selected(); if (!s.length) setStatus("Select at least one article first.", true); return s; };
-function toRIS(items) {
-return items.map((a) => {
-const L = ["TY  - JOUR", `TI  - ${a.title}`];
-a.authors.forEach(x => L.push(`AU  - ${x.fore ? x.last + ", " + x.fore : x.last}`));
-if (a.journal) L.push(`JO  - ${a.journal}`);
-if (a.year) L.push(`PY  - ${a.year}`);
-if (a.volume) L.push(`VL  - ${a.volume}`);
-if (a.issue) L.push(`IS  - ${a.issue}`);
-if (a.pages) { const [sp, ep] = a.pages.split("-"); L.push(`SP  - ${sp}`); if (ep) L.push(`EP  - ${ep}`); }
-if (a.doi) L.push(`DO  - ${a.doi}`);
-const ab = a.abstract.map(s => (s.label ? s.label + ": " : "") + s.text).join(" ");
-if (ab) L.push(`AB  - ${ab}`);
-L.push(`UR  - https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`, `AN  - ${a.pmid}`, "ER  - ");
-return L.join("\r\n");
-}).join("\r\n\r\n") + "\r\n";
-}
-const csvCell = (v) => {
-let s = String(v ?? "");
-if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // neutralize spreadsheet formulas
-return `"${s.replace(/"/g, '""')}"`;
-};
-function toCSV(items) {
-const head = ["PMID", "Title", "Authors", "Journal", "Year", "Volume", "Issue", "Pages", "DOI", "Types", "URL", "Abstract"];
-const rows = items.map(a => [a.pmid, a.title, a.authors.map(x => x.fore ? `${x.last} ${x.fore}` : x.last).join("; "),
-a.journal, a.year, a.volume, a.issue, a.pages, a.doi, a.types.join("; "),
-`https://pubmed.ncbi.nlm.nih.gov/${a.pmid}/`, a.abstract.map(s => (s.label ? s.label + ": " : "") + s.text).join(" ")]);
-return "﻿" + [head, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n");
-}
-const citation = (a) => `${authorLine(a.authors)}. ${a.title}. ${a.journal}. ${a.year}` +
-`${a.volume ? ";" + a.volume : ""}${a.issue ? "(" + a.issue + ")" : ""}${a.pages ? ":" + a.pages : ""}.` +
-`${a.doi ? " doi:" + a.doi : ""} PMID: ${a.pmid}`;
-$("dlRis").onclick = () => { const s = needSel(); if (s.length) download("reading_list.ris", toRIS(s), "application/x-research-info-systems"); };
-$("dlCsv").onclick = () => { const s = needSel(); if (s.length) download("reading_list.csv", toCSV(s), "text/csv;charset=utf-8"); };
-$("copyCit").onclick = async () => {
-const s = needSel(); if (!s.length) return;
-const text = s.map((a, i) => `${i + 1}. ${citation(a)}`).join("\n");
-try { await navigator.clipboard.writeText(text); setStatus(`Copied ${s.length} citations.`); }
-catch { setStatus("Copy was blocked by the browser. Use Export RIS or CSV instead.", true); }
-};
-form.addEventListener("submit", search);
-/* ---------- Query checking (PubMed only, no key needed) ---------- */
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const MESH_RE = [/"([^"]+?)"\s*\[(?:MeSH Terms|MeSH|mh)(?::noexp)?\]/gi,
 /(?:^|[\s(])([A-Za-z][A-Za-z\-]*)\s*\[(?:MeSH Terms|MeSH|mh)(?::noexp)?\]/gi];
 function meshNames(term) {
@@ -552,231 +775,831 @@ const out = new Set();
 MESH_RE.forEach(re => { re.lastIndex = 0; let m; while ((m = re.exec(term)) && out.size < 12) out.add(m[1].trim()); });
 return [...out];
 }
-async function checkQuery(term) {
-const j = await getJSON(EUTILS + "esearch.fcgi?" + new URLSearchParams({
-db: "pubmed", term, retmode: "json", retmax: "0", tool: TOOL }));
-const r = j.esearchresult || {};
-const notes = [];
-if (r.ERROR) notes.push("PubMed could not parse this query: " + r.ERROR);
-const el = r.errorlist || {}, wl = r.warninglist || {};
-(el.phrasesnotfound || []).forEach(p => notes.push(`Phrase not found in PubMed: ${p}`));
-(el.fieldsnotfound || []).forEach(p => notes.push(`Unknown field tag: ${p}`));
-(wl.quotedphrasesnotfound || []).forEach(p => notes.push(`Quoted phrase not found: ${p}`));
-(wl.phrasesignored || []).forEach(p => notes.push(`Ignored by PubMed: ${p}`));
-(wl.outputmessages || []).forEach(p => notes.push(p));
-const mesh = [];
-for (const name of meshNames(term)) {
-await sleep(350);   // stay under NCBI's 3 requests/second
-const m = await getJSON(EUTILS + "esearch.fcgi?" + new URLSearchParams({
-db: "mesh", term: `"${name}"[MeSH Terms]`, retmode: "json", retmax: "0", tool: TOOL }));
-mesh.push({ name, ok: parseInt((m.esearchresult || {}).count || "0", 10) > 0 });
+
+async function checkQuery(term, signal) {
+  const r = await find(term, signal)
+  const notes = [];
+  if (r.ERROR) notes.push("PubMed could not parse this query: " + r.ERROR);
+  const el = r.errorlist || {}, wl = r.warninglist || {};
+  (el.phrasesnotfound || []).forEach(p => notes.push(`Phrase not found in PubMed: ${p}`));
+  (el.fieldsnotfound || []).forEach(p => notes.push(`Unknown field tag: ${p}`));
+  (wl.quotedphrasesnotfound || []).forEach(p => notes.push(`Quoted phrase not found: ${p}`));
+  (wl.phrasesignored || []).forEach(p => notes.push(`Ignored by PubMed: ${p}`));
+  (wl.outputmessages || []).forEach(p => notes.push(p));
+  const mesh = [];
+  for (const name of meshNames(term)) {
+    const m = await find('"'+name+'"[MeSH Terms]', signal, {db:'mesh'})
+    if (m.ERROR) throw new Error(invalid)
+    mesh.push({name, found:Number(m.count)>0})
+  }
+  return {count:Number(r.count || 0), translation:r.querytranslation || '', notes, mesh, hadError:!!r.ERROR}
 }
-return { count: parseInt(r.count || "0", 10), translation: r.querytranslation || "", notes, mesh, hadError: !!r.ERROR };
+
+async function fetchPapers(term, {sort,max,offset}, signal) {
+  const r = await find(term,signal,{sort,retmax:Math.min(max,10000-offset),retstart:offset})
+  if (r.ERROR || (r.errorlist?.phrasesnotfound?.length && !r.idlist?.length)) {
+    throw new Error('PubMed could not understand that query. Check the syntax and try again.')
+  }
+  const ids = r.idlist
+  if (!Array.isArray(ids) || (!ids.length && +r.count>offset)) throw new Error(invalid)
+  const articles = []
+  if (ids.length) {
+    const raw = await ncbi('efetch',{db:'pubmed',id:ids.join(','),retmode:'xml'},signal)
+    const xml = new DOMParser().parseFromString(raw,'application/xml')
+    if (xml.querySelector('parsererror')) throw new Error(invalid)
+    const byId = new Map(parseArticles(xml).map(a=>[a.pmid,a]))
+    for (const id of ids) if (byId.has(id)) articles.push(byId.get(id))
+    if (!articles.length) throw new Error(invalid)
+  }
+  return {articles,total:+r.count,next:offset+ids.length,missing:ids.length-articles.length}
 }
-function showCheck(box, d) {
-box.replaceChildren();
-const p = document.createElement("p"); p.style.margin = "0";
-p.textContent = d.hadError ? "This query has a problem." : `PubMed reports ${d.count.toLocaleString()} results for this query.`;
-if (!d.hadError && d.count === 0) p.textContent += " Try broader terms.";
-if (!d.hadError && d.count > 5000) p.textContent += " That's a lot. Consider narrowing it.";
-box.appendChild(p);
-if (d.mesh.length) {
-const ul = document.createElement("ul");
-d.mesh.forEach(m => {
-const li = document.createElement("li"); li.className = m.ok ? "ok" : "bad";
-li.textContent = m.ok ? `MeSH term found: ${m.name}` : `MeSH term not found: ${m.name} (check spelling or replace it)`;
-ul.appendChild(li);
-});
-box.appendChild(ul);
-const h = document.createElement("p"); h.className = "hint"; h.style.margin = "0";
-h.textContent = "MeSH check looks the name up in NLM's MeSH database. It can also match entry terms, so confirm the exact heading in the MeSH Browser.";
-box.appendChild(h);
+
+// Preserve per-provider settings from the previous Pages edition.
+const defaults = {gemini:'gemini-3.5-flash-lite',claude:'claude-haiku-5-5'}
+function setting(key, persistentOnly=false) {
+  try { return localStorage.getItem(key) || (!persistentOnly && sessionStorage.getItem(key)) || '' }
+  catch { return '' }
 }
-if (d.notes.length) {
-const ul = document.createElement("ul");
-d.notes.forEach(n => { const li = document.createElement("li"); li.className = "bad"; li.textContent = n; ul.appendChild(li); });
-box.appendChild(ul);
+function selectedProvider() { return setting('pm_provider')==='claude'?'claude':'gemini' }
+function openSettings() {
+  modal('AI settings',
+    '<form id="settings"><label>Provider<select id="provider"><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option></select></label>'+
+    '<label>Model<input id="model" autocomplete="off" spellcheck="false" maxlength="120"></label>'+
+    '<label>API key<input type="password" autocomplete="off" id="apiKey" placeholder="Your own API key"></label>'+
+    '<label><input type="checkbox" id="remember"> Keep this key after closing the tab</label>'+
+    '<p class="hint">Your key is stored in this browser and sent directly to the selected provider with your messages. Other pages on this origin can access browser storage. Usage may incur charges.</p>'+
+    '<p class="hint">Saving starts a new chat. Leave the key blank to remove it for this provider.</p>'+
+    '<button class="primary">Save settings</button></form>')
+  const select = $('provider')
+  select.value = selectedProvider()
+  select.onchange = () => {
+    const p = select.value
+    $('model').value = setting('pm_model_'+p) || defaults[p]
+    $('apiKey').value = setting('pm_key_'+p)
+    $('remember').checked = !!setting('pm_key_'+p,true)
+  }
+  select.onchange()
+  $('dialog').addEventListener('close',()=>{ if ($('apiKey')) $('apiKey').value='' },{once:true})
+  $('settings').onsubmit = event => {
+    event.preventDefault()
+    const p = select.value, key = $('apiKey').value.trim(), name = 'pm_key_'+p
+    try {
+      localStorage.setItem('pm_provider',p)
+      localStorage.setItem('pm_model_'+p,$('model').value.trim() || defaults[p])
+      localStorage.removeItem(name)
+      sessionStorage.removeItem(name)
+      const storage = $('remember').checked ? localStorage : sessionStorage
+      if (key) storage.setItem(name,key)
+    } catch {
+      $('settings').querySelector('.hint').textContent='Browser storage is unavailable. Enable storage and try again.'
+      return
+    }
+    closeModal()
+    configure()
+  }
 }
-if (d.translation) {
-const det = document.createElement("details"); const sm = document.createElement("summary");
-sm.textContent = "How PubMed interpreted it"; det.appendChild(sm);
-const pre = document.createElement("pre"); pre.textContent = d.translation; det.appendChild(pre); box.appendChild(det);
+
+function webConfig() {
+  if (!$('settingsButton')) {
+    const button = document.createElement('button')
+    button.className='link'
+    button.id='settingsButton'
+    button.textContent='AI settings'
+    button.onclick=openSettings
+    $('chatFoot').prepend(button)
+  }
+  const provider=selectedProvider()
+  return {provider, aiEnabled:!!setting('pm_key_'+provider),
+    setup:'Open AI settings to connect Gemini or Claude with your own API key. Search and Check query work without a key.'}
 }
-box.hidden = false;
+
+async function suggest({topic,history}) {
+  const provider = config.provider
+  if (provider!==selectedProvider()) throw new Error('Provider changed in another tab. Reopen AI settings to reconnect.')
+  const key = setting('pm_key_'+provider)
+  if (!key) throw new Error('Add your key in AI settings.')
+  const model = setting('pm_model_'+provider) || defaults[provider]
+  const msgs = [...history.slice(-10),{role:'user',content:topic}]
+  let url, headers, body;
+  if (provider === "gemini") {
+  url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  headers = { "content-type": "application/json", "x-goog-api-key": key };
+  body = { systemInstruction: { parts: [{ text: SYSTEM }] },
+  contents: msgs.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+  generationConfig: { maxOutputTokens: 2048, temperature: 0.3 } };
+  } else {
+  url = "https://api.anthropic.com/v1/messages";
+  headers = { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01",
+  "anthropic-dangerous-direct-browser-access": "true" };
+  body = { model, max_tokens: 1200, system: SYSTEM, messages: msgs };
+  }
+  const r = await request(url,{method:'POST',headers,body:JSON.stringify(body)})
+  if (r.status===429) throw new Error('Provider limit reached. Check your quota or try again later.')
+  if ([400,401,403,404].includes(r.status)) throw new Error('Check the key and model name in AI settings ('+r.status+').')
+  if (!r.ok) throw new Error('The provider returned an error ('+r.status+'). Please retry.')
+  const data=JSON.parse(r.text)
+  const reply = provider==='gemini' ?
+    data.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join('') :
+    data.content?.find(c=>c.type==='text')?.text
+  if (!reply) throw new Error('The model returned no text. Try rephrasing.')
+  return {reply}
 }
-async function runCheck(term, box) {
-box.hidden = false; box.textContent = "Checking against PubMed...";
-try { showCheck(box, await checkQuery(term)); }
-catch (err) { box.textContent = err instanceof TypeError ? "Could not reach PubMed to check the query." : err.message; }
+
+async function api(action, params={}, signal) {
+  if (action==='config') return webConfig()
+  if (action==='suggest') return suggest(params)
+  let term=params.q
+  const tags=params.types.split(',').map(t=>ARTICLE_TYPES[t]).filter(Boolean)
+  if (tags.length) term='('+term+') AND ('+tags.join(' OR ')+')'
+  if (params.from || params.to) term='('+term+') AND ("'+(params.from||1900)+'"[dp] : "'+(params.to||3000)+'"[dp])'
+  const key=JSON.stringify([action,term,params.sort,params.max,params.offset])
+  const entry=cache.get(key)
+  if (entry && entry.until>Date.now()) return entry.value
+  const value=action==='check'?await checkQuery(term,signal):await fetchPapers(term,params,signal)
+  if (!value.hadError && !value.missing) {
+    if (cache.size>=20) cache.delete(cache.keys().next().value)
+    cache.set(key,{value,until:Date.now()+300000})
+  }
+  return value
 }
-$("chk").onclick = async () => {
-const t = $("q").value.trim();
-if (!t) { setStatus("Type or paste a query first.", true); return; }
-$("chk").disabled = true; await runCheck(buildTerm(), $("checkOut")); $("chk").disabled = false;
-};
-/* ---------- AI query helper (calls the chosen model with the user's own key) ---------- */
-const SYSTEM = [
-"You are an expert medical librarian who writes PubMed search strategies.",
-"Given a research topic, write ONE PubMed query.",
-"Rules: split the topic into concepts. Join concepts with AND and synonyms inside a concept with OR.",
-"For each concept, pair a MeSH heading, written \"Heading Name\"[MeSH Terms], with free-text synonyms using \"phrase\"[tiab].",
-"Use quotes for phrases and * truncation sparingly. Wrap each OR group in parentheses.",
-"Only use MeSH headings you are confident exist; the page verifies them. Do not claim you verified anything.",
-"Do not add date or article-type filters unless asked, because the page has filters for those.",
-"Reply with 1 to 3 short sentences explaining the strategy, then the final query alone in a fenced code block tagged pubmed.",
-"If the request is too vague, ask one short clarifying question and include no code block.",
-"Never request patient data. If the user includes personal health information, tell them to remove it and do not repeat it.",
-"Keep the query under 1500 characters."
-].join(" ");
-const store = {
-get(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ""; } catch { return ""; } },
-set(k, v, persist) { try { sessionStorage.removeItem(k); localStorage.removeItem(k);
-(persist ? localStorage : sessionStorage).setItem(k, v); } catch { /* storage unavailable */ } },
-clear(k) { try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch { } }
-};
-const PROVIDERS = {
-gemini: { label: "Google Gemini API key", ph: "AIza...", model: "gemini-3.5-flash-lite",
-help: "Get a free key at aistudio.google.com. Free-tier limits are small and per model, so if you hit a limit, try a different model name." },
-claude: { label: "Anthropic API key", ph: "sk-ant-...", model: "claude-haiku-5-5",
-help: "Anthropic API usage is billed to your key (console.anthropic.com)." }
-};
-let provider = store.get("pm_provider"); if (!PROVIDERS[provider]) provider = "gemini";
-const persisted = (k) => { try { return !!localStorage.getItem(k); } catch { return false; } };
-function loadProvider() {
-const P = PROVIDERS[provider];
-$("provider").value = provider; $("keyLabel").textContent = P.label; $("apiKey").placeholder = P.ph;
-$("keyHelp").textContent = P.help;
-$("apiKey").value = store.get("pm_key_" + provider);
-$("model").value = store.get("pm_model_" + provider) || P.model;
-$("remember").checked = persisted("pm_key_" + provider);
+
+
+
+const $=id=>document.getElementById(id),qa=s=>[...document.querySelectorAll(s)]
+const paths={
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+list:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
+layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+chart:'M4 20v-7M11 20V4M18 20V9M2 20h20',
+pulse:'M2 12h5l3-9 5 18 3-9h4',
+book:'M2 5Q7 3 12 6q5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14',
+file:'M5 2h10l4 4v16H5ZM14 2v5h5M9 12h6M9 16h4',
+split:'M5 3v5q0 4 7 4t7 4v5M5 21v-5q0-4 7-4t7-4V3M2 6l3-3 3 3M16 6l3-3 3 3',
+
+pencil:'M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M17.5 3.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z',
+undo:'M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2',
+copy:'M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2ZM3 15V5q0-2 2-2h10',
+plane:'M3 3l18 9-18 9 3-9-3-9ZM6 12h15',
+shield:'M12 2 4 5v6q0 6 8 11 8-5 8-11V5Z M9 12l2 2 4-4',
+
+search:'M20.5 20.5 16 16 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
+bookmark:'M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z',
+history:'M3 4v6h6 M3 10a9 9 0 1 1 1.7 8 M12 7v5l3 2',
+moon:'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
+sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7.5v.2',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .6-1 2M12 17v.1',
+x:'M6 6l12 12M6 18 18 6',
+spark:'M10 3Q10.8 11 18 12 11 13 10 21 9 13 2 12 9 11 10 3ZM19 2v6M16 5h6M19 16v4M17 18h4',
+check:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 12l3 3 5-6',
+save:'M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM8 3v6h8V3M8 21v-8h8v8',
+sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+down:'M6 9l6 6 6-6',
+download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+detail:'M3 4h18M3 8h12M3 15h18M3 19h12',
+compact:'M3 5h18M3 10h18M3 15h18M3 20h18',
+cite:'M3 6h7v7c0 4-2 5-6 6v-2c2-1 3-2 3-4H3ZM14 6h7v7c0 4-2 5-6 6v-2c2-1 3-2 3-4h-4Z'
 }
-const saveSettings = () => {
-const k = $("apiKey").value.trim();
-if (k) store.set("pm_key_" + provider, k, $("remember").checked); else store.clear("pm_key_" + provider);
-store.set("pm_model_" + provider, $("model").value.trim(), true);
-store.set("pm_provider", provider, true);
-};
-loadProvider();
-$("apiKey").addEventListener("change", saveSettings);
-$("remember").addEventListener("change", saveSettings);
-$("model").addEventListener("change", saveSettings);
-$("provider").addEventListener("change", () => {
-saveSettings();                       // save the old provider's key and model first
-provider = $("provider").value; store.set("pm_provider", provider, true); loadProvider();
-});
-const chat = $("chat"); let history = [], busy = false;
-function addMsg(role, text, opts = {}) {
-const d = document.createElement("div"); d.className = `msg ${role}${opts.err ? " err" : ""}`;
-const body = text.replace(/```[\s\S]*?```/g, "").trim();
-if (body) { const p = document.createElement("p"); p.textContent = body; d.appendChild(p); }
-if (opts.query) {
-const pre = document.createElement("pre"); pre.className = "q"; pre.textContent = opts.query; d.appendChild(pre);
-const b = document.createElement("div"); b.className = "btns";
-const use = document.createElement("button"); use.type = "button"; use.className = "secondary"; use.textContent = "Use in search box";
-use.onclick = () => { $("q").value = opts.query; $("q").focus(); $("q").scrollIntoView({ block: "center" });
-setStatus("Query copied into the search box. Click Search PubMed when ready."); };
-const chk = document.createElement("button"); chk.type = "button"; chk.className = "secondary"; chk.textContent = "Check again";
-const out = document.createElement("div"); out.className = "checkout"; out.hidden = true;
-chk.onclick = () => runCheck(opts.query, out);
-b.append(use, chk); d.append(b, out);
-d._out = out;
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
+qa('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i))
+function wave(){
+const c=$('art'),w=c.offsetWidth,h=c.offsetHeight
+if(!w)return
+const scale=Math.min(2,devicePixelRatio||1)
+c.width=w*scale;c.height=h*scale
+const ctx=c.getContext('2d');ctx.scale(scale,scale)
+const ink='159,128,255'
+const g=ctx.createLinearGradient(w*.31,0,w,0)
+;[0,.035,.29,.6,.28].forEach((a,i)=>g.addColorStop([0,.21,.54,.82,1][i],'rgba('+ink+','+a+')'))
+ctx.strokeStyle=g;ctx.fillStyle=g
+const width=Math.min(1080,w*.74)
+for(let i=0;i<72;i++){
+ const v=i/71
+ ctx.beginPath()
+ for(let j=0;j<=360;j++){
+ const t=j/360,x=w-width+width*t
+ const y=h*(.47+.41*v+.19*Math.sin(9*t-4*v+.25)-(.44+.13*v)*Math.exp(-(((t-.76-.14*v)/.172)**2))+.06*Math.cos(t*15+v*4))
+ if(i%7===0&&j%3===0)ctx.fillRect(x,y,1.45,1.45)
+ if(!j)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+ }
+ ctx.lineWidth=.77;ctx.stroke()
 }
-chat.appendChild(d); return d;
 }
-async function askAI(text) {
-const key = $("apiKey").value.trim(), model = $("model").value.trim() || PROVIDERS[provider].model;
-const pname = provider === "gemini" ? "Google Gemini" : "Anthropic";
-if (!key) { $("aiSettings").open = true; addMsg("assistant", `Add your ${pname} API key under AI settings to use the helper. You can still type a query yourself and use Check query.`, { err: true }); return; }
-saveSettings();
-history.push({ role: "user", content: text });
-let msgs = history.slice(-10); while (msgs.length && msgs[0].role !== "user") msgs.shift();
-let url, headers, body;
-if (provider === "gemini") {
-url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-headers = { "content-type": "application/json", "x-goog-api-key": key };
-body = { systemInstruction: { parts: [{ text: SYSTEM }] },
-contents: msgs.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-generationConfig: { maxOutputTokens: 2048, temperature: 0.3 } };
-} else {
-url = "https://api.anthropic.com/v1/messages";
-headers = { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01",
-"anthropic-dangerous-direct-browser-access": "true" };
-body = { model, max_tokens: 1200, system: SYSTEM, messages: msgs };
+new ResizeObserver(wave).observe($('hero'))
+const types=['Systematic review','Meta-analysis','Clinical trial','Review','Case report','Randomized trial']
+
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+
+function notify(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2600)}
+function modal(title,html){$('dialogtitle').textContent=title;$('body').innerHTML=html;$('dialog').showModal()}
+const closeModal=()=>$('dialog').close()
+$('dismiss').onclick=closeModal
+$('dialog').onclick=e=>{if(e.target!==$('dialog'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}
+
+function fitQuery(){
+ const el=$('query');$('clear').hidden=!el.value
+ if(!el.offsetWidth)return
+ el.style.height='auto'
+ el.style.height=el.scrollHeight+'px'
 }
-let r;
-try { r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) }); }
-catch { history.pop(); addMsg("assistant", `Could not reach ${pname}. Check your connection and try again.`, { err: true }); return; }
-let data = {}; try { data = await r.json(); } catch { }
-if (!r.ok) {
-history.pop();
-const em = (data.error && data.error.message) || "";
-let why;
-if (r.status === 429) why = provider === "gemini"
-? "Google says your free-tier quota for this model is used up (it can be a daily limit). Wait, or enter a different model name in AI settings."
-: "Anthropic is rate limiting this key. Wait a moment and try again.";
-else if (r.status === 401 || r.status === 403 || (r.status === 400 && /api key/i.test(em)))
-why = `${pname} rejected the API key. Check that it is correct and enabled.`;
-else if (r.status === 404) why = `${pname} could not find the model "${model}". Check the model name in AI settings.`;
-else why = em ? `${pname} error: ${em}` : `${pname} returned an error (HTTP ${r.status}).`;
-addMsg("assistant", why, { err: true }); return;
+$('query').oninput=fitQuery
+$('query').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('search').requestSubmit()}}
+let lastWidth=0
+new ResizeObserver(()=>{const width=$('query').offsetWidth;if(width!==lastWidth){lastWidth=width;fitQuery()}}).observe($('query'))
+
+const narrow=matchMedia("(max-width:1039px)")
+function panelMode(){
+ const modalChat=narrow.matches&&!$('chatPanel').hidden
+ $('app').inert=modalChat;$('chatBack').hidden=!modalChat
+ $('chatPanel').setAttribute('role',modalChat?'dialog':'complementary')
+ $('chatPanel').setAttribute('aria-modal',String(modalChat))
 }
-const reply = provider === "gemini"
-? ((((data.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || "").join("")
-: ((data.content || []).find(c => c.type === "text") || {}).text || "";
-if (!reply) {
-history.pop();
-const blocked = data.promptFeedback && data.promptFeedback.blockReason;
-addMsg("assistant", blocked ? "The provider blocked that request. Try rephrasing." : "The model returned an empty reply. Try rephrasing.", { err: true }); return;
+function showChat(on,focus=true){
+ $('chatPanel').hidden=!on;document.body.classList.toggle('chatting',on)
+ $('assist').setAttribute('aria-expanded',String(on));panelMode()
+ if(on){
+   bottom()
+   if(focus) $(narrow.matches || $('message').disabled ? 'hideChat' : 'message').focus({preventScroll:true})
+ }
+ else if(focus&&!$('hero').hidden)$('assist').focus({preventScroll:true})
 }
-history.push({ role: "assistant", content: reply });
-const m = reply.match(/```(?:pubmed|text)?[ \t]*\r?\n([\s\S]*?)```/);
-const query = m ? m[1].trim() : "";
-const node = addMsg("assistant", reply, { query: query || undefined });
-if (query) runCheck(query, node._out);
+narrow.addEventListener('change',panelMode)
+$('assist').onclick=()=>showChat($('chatPanel').hidden)
+$('hideChat').onclick=$('chatBack').onclick=()=>showChat(false)
+
+
+function say(m,user=false){
+ const div=document.createElement('div')
+ div.className=user?'bubble':'reply'
+ div.setAttribute('aria-label',user?'You':'Query assistant')
+ if(!user)div.innerHTML=icon('spark')
+ const p=document.createElement('p');p.textContent=m;div.appendChild(p);$('messages').appendChild(div)
 }
-$("chatForm").addEventListener("submit", async (e) => {
-e.preventDefault(); if (busy) return;
-const t = $("chatIn").value.trim(); if (!t) return;
-busy = true; $("chatSend").disabled = true; $("chatSend").textContent = "Thinking...";
-addMsg("user", t); $("chatIn").value = "";
-try { await askAI(t); } finally { busy = false; $("chatSend").disabled = false; $("chatSend").textContent = "Send"; }
-});
-/* Automatic opening message. It is shown locally and never sent to the AI model. */
-const GREETING = "Hello! Please provide a research topic or clinical question, and I will create a tailored PubMed search strategy for you.";
-function greet() { chat.replaceChildren(); addMsg("assistant", GREETING); }
-$("chatClear").onclick = () => { history = []; greet(); };
-greet();
-})();
-</script>
-<script>
-(function () {
-var ta = document.getElementById("chatIn");
-function fit() { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 220) + "px"; }
-ta.addEventListener("input", fit);
-document.getElementById("chatForm").addEventListener("submit", function () { setTimeout(fit, 0); });
-document.getElementById("chatClear").addEventListener("click", function () { setTimeout(fit, 0); });
-fit();
-var d = document.getElementById("welcome");
-var ok = document.getElementById("welcomeOk");
-if (!d) return;
-ok.addEventListener("click", function () { d.close(); });
-try { d.showModal(); } catch (e) { d.setAttribute("open", ""); }
-})();
-</script>
-<script>
-(function () {
-var root = document.documentElement, sw = document.getElementById("themeSwitch");
-var mq = window.matchMedia("(prefers-color-scheme: dark)");
-function apply(t) { root.setAttribute("data-theme", t); sw.checked = t === "dark"; }
-var saved = null;
-try { saved = localStorage.getItem("mr_theme"); } catch (e) { }
-if (saved === "dark" || saved === "light") apply(saved); else sw.checked = mq.matches;
-sw.addEventListener("change", function () {
-var t = sw.checked ? "dark" : "light";
-apply(t);
-try { localStorage.setItem("mr_theme", t); } catch (e) { }
-});
-})();
+function bottom(){requestAnimationFrame(()=>{$('dialogue').scrollTop=$('dialogue').scrollHeight})}
+
+// Persist only explicitly saved searches and papers. Recent searches expire with the tab.
+let timer, section = 'search', rows = [], activeRequest, lastSearch, total = 0, offset = 0
+let articles = [], warning = '', failed = '', sort = 0, lastCheck = 0
+const picks = new Set()
+const blank = () => ({from:'', to:'', types:[], max:20})
+let filters = blank(), listFilters = blank(), listSort = 0
+const filterSet = () => section === 'list' ? listFilters : filters
+const currentSort = () => section === 'list' ? listSort : sort
+const number = n => Number(n).toLocaleString()
+const labelCount = n => number(n) + (n === 1 ? ' paper' : ' papers')
+const buttons = {sort:document.querySelector('.sort select')}
+
+function read(key, fallback, session = false) {
+  try {
+    return JSON.parse((session ? sessionStorage : localStorage).getItem('mr.' + key)) ?? fallback
+  } catch { return fallback }
+}
+function write(key, value, session = false) {
+  try {
+    (session ? sessionStorage : localStorage).setItem('mr.' + key, JSON.stringify(value))
+  } catch {
+    notify('Browser storage unavailable or full. This change is only in memory.')
+  }
+}
+const saved = new Map(read('papers', []).filter(a => /^\d+$/.test(a.pmid)).map(a => [a.pmid, a]))
+let bookmarks = read('saved', []), logs = read('recent', [], true)
+function remember(item, save = false) {
+  const list = save ? bookmarks : logs
+  const key = s => JSON.stringify([s.term, s.from, s.to, s.types, s.max, s.sort])
+  const unique = list.filter(entry => key(entry) !== key(item))
+  if (save) {
+    bookmarks = [item, ...unique]
+    write('saved', bookmarks)
+  } else {
+    logs = [item, ...unique].slice(0, 30)
+    write('recent', logs, true)
+  }
+}
+function setTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark)
+  $('theme').innerHTML = icon(dark ? 'sun' : 'moon')
+}
+setTheme(read('theme', matchMedia('(prefers-color-scheme:dark)').matches))
+$('theme').onclick = () => {
+  const dark = !document.documentElement.classList.contains('dark')
+  setTheme(dark)
+  write('theme', dark)
+}
+$('help').onclick = () => modal('Help and privacy',
+  '<p>Queries and filters go to NCBI. Query Assistant sends messages and recent chat context to your configured AI provider. Suggested searches are checked with PubMed.</p>' +
+  '<p>Do not enter patient data, identifiers or confidential study details. Review search terms and verify citations before use.</p>' +
+  '<p>Saved papers and saved searches stay in this browser. Recent searches last for this tab. Chat messages stay in memory until you reset or reload.</p>' +
+  '<p>Select and export act on loaded papers. Oldest loaded sorts the papers already retrieved.</p>' +
+  '<small>MiniResearch uses NCBI E-utilities and is independent of NCBI and NLM.</small>')
+$('guide').onclick = () => modal('Search tips',
+  '<p>Group synonyms with OR and combine concepts with AND. Use quotation marks around phrases.</p>' +
+  '<pre class="note">("fibula free flap"[tiab] OR "fibular flap"[tiab]) AND mandible[tiab]</pre>' +
+  '<p>Choose Filters to narrow by article type or year. Use Check query to see the count, MeSH matches and warnings before running a search.</p>' +
+  '<a href="https://pubmed.ncbi.nlm.nih.gov/help/" target="_blank" rel="noopener noreferrer">PubMed search guide</a>')
+const typePatterns = [/^systematic review$/i,/^meta-analysis$/i,/^clinical trial$/i,/^review$/i,/^case reports?$/i,/^randomized controlled trial$/i]
+const hasType = (a,i) => a.types.some(t => typePatterns[i].test(t))
+const matchesList = (a,f) => (!f.from || +a.year >= +f.from) && (!f.to || (+a.year > 0 && +a.year <= +f.to)) &&
+  (!f.types.length || f.types.some(i => hasType(a,i)))
+const filterSummary = f => [f.from || f.to ? (f.from || 'Any') + '–' + (f.to || 'present') : 'All years',
+  f.types.map(i => types[i]).join(', ') || 'All article types'].join(' · ')
+function params(term, f) {
+  return {q:term, from:f.from, to:f.to, types:f.types.map(i=>types[i]).join(',')}
+}
+const snapshot = term => ({term, ...filters, sort})
+function sync() {
+  const selected = picks.size
+  $('all').checked = selected > 0 && selected === rows.length
+  $('all').indeterminate = selected > 0 && rows.length !== selected
+  $('all').disabled = !rows.length
+  $('seltext').textContent = selected ? number(selected) + ' selected' : 'Select all'
+  $('add').hidden = !selected
+  $('add').textContent = section === 'list' ? 'Remove' : 'Save to list'
+  $('export').disabled = !rows.length
+  $('export').querySelector('span').textContent = selected ? 'Export (' + selected + ')' : 'Export'
+  $('count').textContent = saved.size
+}
+function paperCard(a) {
+  const index = [0,1,5,2,4,3].find(i => hasType(a,i))
+  const label = types[index] || a.types.find(t => !/^Research Support/i.test(t)) || 'Article'
+  const typeIcon = ['layers','chart','pulse','book','file','split'][index] || 'file'
+  const marked = saved.has(a.pmid)
+  const url = 'https://pubmed.ncbi.nlm.nih.gov/' + a.pmid + '/'
+  const doi = a.doi ? ' · <a target="_blank" rel="noopener noreferrer" href="https://doi.org/' +
+      esc(a.doi.split('/').map(encodeURIComponent).join('/')) + '" title="' + esc(a.doi) + '">DOI</a>' : ''
+  return '<article data-id="'+ a.pmid +'"><div class="meta"><span class="tag t'+ (index ?? 6) +'">'+icon(typeIcon)+esc(label)+'</span>'+
+    '<button data-act="mark" title="Toggle reading list" aria-label="Bookmark '+esc(a.title)+'" aria-pressed="'+marked+'" class="icon '+(marked?'saved':'')+'">'+icon('bookmark')+'</button></div>'+
+    '<button class="paper" data-act="read" aria-expanded="false">'+esc(a.title || 'Untitled article')+'</button>'+
+    '<p class="by">'+esc(authorLine(a.authors))+'</p>'+
+    '<p class="source">'+esc([a.journal,a.year].filter(Boolean).join(' · '))+
+    ' · <a target="_blank" rel="noopener noreferrer" href="'+url+'">PMID '+a.pmid+'</a>'+doi+'</p>'+
+    '<p hidden class="abstract"></p>'+
+    '<div class="rowlinks"><button data-act="read" aria-expanded="false">Abstract '+icon('down')+'</button>'+
+    '<button data-act="cite">'+icon('cite')+' Cite</button>'+
+    '<label><input type="checkbox" aria-label="Select '+esc(a.title)+'" '+(picks.has(a.pmid)?'checked':'')+'><span>Select</span></label></div></article>'
+}
+function render(appendFrom = 0) {
+  const list = section === 'list'
+  const f = filterSet()
+  const count = f.types.length + Number(!!(f.from || f.to))
+  $('flabel').textContent = count ? 'Filters (' + count + ')' : 'Filters'
+  $('showfilters').classList.toggle('active', !!count)
+  buttons.sort.selectedIndex = currentSort()
+  buttons.sort.options[0].text = list ? 'Recently saved' : 'Best match'
+  rows = list ? [...saved.values()].reverse().filter(a=>matchesList(a,f)) : articles.slice()
+  if (currentSort() === 2 || list && listSort === 1) {
+    const sign = currentSort() === 2 ? 1 : -1
+    rows.sort((a,b) => sign * (+a.year - +b.year))
+  }
+  const busy = !!activeRequest && !list
+  $('heading').textContent = list ? 'Reading list (' + rows.length + ')' :
+    !lastSearch ? busy ? 'Searching…' : 'Start a search' :
+    rows.length < total ? number(rows.length) + ' of ' + labelCount(total) : labelCount(rows.length)
+  const limited = offset >= 10000 && total > offset
+  const info = busy ? 'Searching PubMed…' : failed || [warning, limited ? 'Narrow your search to see more results.' : ''].filter(Boolean).join(' ')
+  $('status').hidden = list || !info
+  $('status').classList.toggle('error', !!failed && !busy)
+  $('status').textContent = info
+  $('results').setAttribute('aria-busy', String(busy))
+  $('more').hidden = list || offset >= Math.min(total,10000) || !lastSearch
+  $('more').disabled = busy
+  $('more').textContent = busy ? 'Loading…' : 'Show ' + Math.min(f.max, total-offset, 10000-offset) + ' more'
+  if (appendFrom && sort !== 2) {
+    $('results').insertAdjacentHTML('beforeend',rows.slice(appendFrom).map(paperCard).join(''))
+  } else if (rows.length) {
+    $('results').innerHTML = rows.map(paperCard).join('')
+  } else if (list) {
+    $('results').innerHTML = '<div class="empty">'+(saved.size?'No saved papers match these filters.':'Bookmark papers to keep them here.')+'</div>'
+  } else if (!lastSearch && !busy) {
+    $('results').innerHTML = '<div class="start"><p>Try a topic or build a search with Query Assistant.</p>'+
+      ['Mandibular reconstruction','Dental implants','Virtual surgical planning'].map(t=>'<button class="outline" data-topic="'+t+'">'+icon('search')+t+'</button>').join('')+'</div>'
+  } else {
+    $('results').innerHTML = busy ? '' : '<div class="empty">No results. Try broader terms or fewer filters.</div>'
+  }
+  sync()
+}
+function storePapers(changes, remove) {
+  for (const a of changes) remove ? saved.delete(a.pmid) : saved.set(a.pmid,a)
+  notify(remove ? 'Removed from reading list' : 'Saved to reading list')
+  write('papers',[...saved.values()])
+  sync()
+}
+$('results').onchange = e => {
+  const id = e.target.closest('article').dataset.id
+  e.target.checked ? picks.add(id) : picks.delete(id)
+  sync()
+}
+$('results').onclick = e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.dataset.topic) return search(b.dataset.topic)
+  const el = b.closest('article'), a = rows.find(a=>a.pmid === el.dataset.id)
+  if (b.dataset.act === 'read') {
+    const p = el.querySelector('.abstract')
+    if (p.hidden) p.textContent = a.abstract.map(s=>(s.label?s.label+' · ':'')+s.text).join('\n\n') || 'No abstract available. Open the PMID link for details.'
+    p.hidden = !p.hidden
+    el.querySelectorAll('[data-act=read]').forEach(n => {
+      n.classList.toggle('open', !p.hidden)
+      n.setAttribute('aria-expanded', String(!p.hidden))
+    })
+  } else if (b.dataset.act === 'mark') {
+    storePapers([a], saved.has(a.pmid))
+    b.classList.toggle('saved',saved.has(a.pmid))
+    b.setAttribute('aria-pressed',String(saved.has(a.pmid)))
+    if (section === 'list') {picks.delete(a.pmid); render()}
+  } else cite([a])
+}
+$('all').onchange = e => {
+  picks.clear()
+  if (e.target.checked) rows.forEach(a=>picks.add(a.pmid))
+  qa('article input[type=checkbox]').forEach(n=>n.checked=e.target.checked)
+  sync()
+}
+$('add').onclick = () => {
+  storePapers(rows.filter(a=>picks.has(a.pmid)), section === 'list')
+  picks.clear()
+  render()
+}
+for (const id of ['detailed','compact']) $(id).onclick = () => {
+  for(const v of ['detailed','compact']) {
+    $(v).classList.toggle('active',v===id)
+    $(v).setAttribute('aria-pressed',String(v===id))
+  }
+  $('results').classList.toggle('compact',id==='compact')
+}
+
+// Keep pending filters separate so closing the drawer cancels edits.
+const yearOptions = Array.from({length:201}, (_,i)=>'<option>'+(1900+i)+'</option>').join('')
+for (const id of ['from','to']) $(id).innerHTML = '<option value="">Any</option>'+yearOptions
+$('types').innerHTML = types.map((t,i)=>'<label class="filter"><input type="checkbox" value="'+i+'">'+t+'<small id="n'+i+'"></small></label>').join('')
+function readDrawer() {
+  return {from:$('from').value, to:$('to').value, max:+$('max').value,
+    types:qa('#types input:checked').map(n=>+n.value)}
+}
+function updateChart() {
+  const f = readDrawer()
+  const data = section === 'list' ? [...saved.values()] : articles
+  const years = data.map(a=>+a.year).filter(y=>y>=1900&&y<=2100)
+  const now = new Date().getFullYear()
+  const lo = Math.max(1900, Math.min(now-11, ...years, +(f.from||2100), +(f.to||2100)))
+  const hi = Math.min(2100, Math.max(now, ...years, +f.to, +f.from))
+  const min = +(f.from || lo), max = +(f.to || hi)
+  for (const [id,v] of [['low',min],['high',max]]) {
+    $(id).min=lo; $(id).max=hi; $(id).value=v
+  }
+  $('low').style.zIndex = min === hi ? 2 : 0
+  $('track').style.left = 100*(min-lo)/(hi-lo)+'%'
+  $('track').style.right = 100*(hi-max)/(hi-lo)+'%'
+  const width = Math.ceil((hi-lo+1)/20)
+  const bars = Array.from({length:Math.ceil((hi-lo+1)/width)},(_,i)=>({from:lo+i*width,to:Math.min(hi,lo+i*width+width-1),n:0}))
+  for(const year of years) bars[Math.floor((year-lo)/width)].n++
+  const peak = Math.max(1,...bars.map(b=>b.n))
+  $('bars').innerHTML = bars.map(b => {
+    const title = b.from+(b.to===b.from?'':'–'+b.to)+' · '+labelCount(b.n)
+    return '<button title="'+title+'" aria-label="'+title+'" class="bar '+(b.to<min||b.from>max?'off':'')+'" data-from="'+b.from+'" data-to="'+b.to+'" style="height:'+b.n*100/peak+'%"></button>'
+  }).join('')
+  types.forEach((_,i)=>$('n'+i).textContent = data.length ? data.filter(a=>hasType(a,i)).length : '')
+  $('distribution').textContent = data.length ? 'Counts cover '+labelCount(data.length)+' loaded.' : 'Leave both years open for all dates.'
+  $('apply').disabled = min > max
+  $('apply').textContent = min > max ? 'Check year range' : 'Apply filters'
+}
+function setDrawer(f) {
+  $('from').value=f.from; $('to').value=f.to; $('max').value=f.max
+  qa('#types input').forEach(n=>n.checked=f.types.includes(+n.value))
+  updateChart()
+}
+function drawer(on) {
+  if (on) {
+    $('per').closest('.group').hidden=section==='list'
+    setDrawer(filterSet())
+  }
+  $('showfilters').setAttribute('aria-expanded',String(on))
+  for(const node of qa('header,#hero,#content,#chatPanel')) node.inert=on
+  $('filters').classList.toggle('opened',on)
+  $('shade').hidden=!on
+  document.body.style.overflow=on?'hidden':''
+  $(on?'closefilters':'showfilters').focus({preventScroll:true})
+}
+$('showfilters').onclick=()=>drawer(true)
+$('shade').onclick=$('closefilters').onclick=()=>drawer(false)
+$('reset').onclick=()=>setDrawer(blank())
+$('from').onchange=$('to').onchange=updateChart
+$('bars').onclick=e=>{
+  if(!e.target.dataset.from)return
+  $('from').value=e.target.dataset.from; $('to').value=e.target.dataset.to
+  updateChart()
+}
+$('low').oninput=()=>{
+  $('from').value=$('low').value
+  if(+$('low').value>+$('high').value)$('to').value=$('low').value
+  updateChart()
+}
+$('high').oninput=()=>{
+  $('to').value=$('high').value
+  if(+$('low').value>+$('high').value)$('from').value=$('high').value
+  updateChart()
+}
+$('apply').onclick=()=>{
+  const f=readDrawer()
+  drawer(false)
+  if(section==='list'){listFilters=f; picks.clear(); render(); return}
+  filters=f
+  if($('query').value.trim()) search($('query').value)
+  else {clearSearch();checkDraft()}
+}
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape'||$('dialog').open)return
+  if(!$('shade').hidden)drawer(false)
+  else if(!$('chatPanel').hidden)showChat(false)
+})
+buttons.sort.onchange=()=>{
+  if(section==='list'){listSort=buttons.sort.selectedIndex; render();return}
+  const next=buttons.sort.selectedIndex
+  if(next===2 && !activeRequest){sort=next;render();return}
+  sort=next
+  if($('query').value.trim())search($('query').value)
+  else clearSearch()
+}
+function tab(t) {
+  section=t
+  picks.clear()
+  qa('.tabset button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===t)))
+  $('hero').hidden=t!=='search'
+  $('workspace').hidden=t==='history'
+  $('history').hidden=t!=='history'
+  if(t==='history')showHistory()
+  else {render(); fitQuery()}
+  window.scrollTo(0,0)
+}
+qa('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
+function clearSearch() {
+  activeRequest?.abort()
+  activeRequest=null; articles=[]; total=offset=0; lastSearch=null; warning=failed=''
+  picks.clear(); render()
+}
+$('clear').onclick=()=>{$('query').value='';fitQuery();clearSearch();$('query').focus()}
+$('search').onsubmit=e=>{e.preventDefault();search($('query').value)}
+$('more').onclick=()=>search(lastSearch.term,true)
+async function search(raw, more=false) {
+  const term=raw.trim()
+  if(!term||term.length>1000){notify('Enter a query of 1 to 1,000 characters.');return}
+  if(more && (!lastSearch || activeRequest))return
+  const s=more ? lastSearch : snapshot(term)
+  if(!more) {
+    clearSearch()
+    $('query').value=term
+    if(section!=='search')tab('search')
+    fitQuery();checkDraft()
+  }
+  const request=new AbortController()
+  activeRequest=request
+  failed=''
+  render(more ? articles.length : 0)
+  const start=more?offset:0
+  const appended=articles.length
+  try {
+    const result=await api('search',{...params(s.term,s),max:s.max,offset:start,sort:s.sort===1?'pub_date':'relevance'},request.signal)
+    if(request.signal.aborted)return
+    const seen=new Set(articles.map(a=>a.pmid))
+    for(const a of result.articles) {
+      if(/^\d+$/.test(a.pmid)&&!seen.has(a.pmid)){articles.push(a);seen.add(a.pmid)}
+    }
+    offset=result.next
+    total=result.total
+    lastSearch=s
+    if(result.missing)warning='Some records could not be loaded. Verify your list against PubMed.'
+    if(!more)remember(s)
+  } catch(err) {
+    if(!request.signal.aborted) failed=err.message
+  } finally {
+    if(request===activeRequest) {
+      activeRequest=null
+      if(section==='search')render(appended)
+    }
+  }
+}
+function showHistory() {
+  const group=(entries,key)=>entries.length?entries.map((s,i)=>
+    '<div class="historyitem"><button data-key="'+key+'" data-index="'+i+'">'+esc(s.term)+'<small>'+esc(filterSummary(s))+'</small></button>'+
+    '<button class="icon" aria-label="Remove search" data-remove="'+key+'" data-index="'+i+'">'+icon('x')+'</button></div>').join(''):'<p class="empty">No searches here yet.</p>'
+  $('history').innerHTML='<h2>Saved searches</h2>'+group(bookmarks,'saved')+
+    '<h2 style="margin-top:32px">Recent searches</h2>'+group(logs,'recent')
+}
+$('history').onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  const key=b.dataset.key||b.dataset.remove
+  const entries=key==='saved'?bookmarks:logs
+  if(b.dataset.key) {
+    const {term,sort:order,...f}=entries[b.dataset.index]
+    filters=f;sort=order;search(term)
+  } else {
+    entries.splice(+b.dataset.index,1)
+    write(key,entries,key==='recent')
+    showHistory()
+  }
+}
+$('save').onclick=()=>{
+  const term=$('query').value.trim()
+  if(!term)return notify('Enter a query first.')
+  notify('Saved with filters in History')
+  remember(snapshot(term),true)
+}
+function cite(items){
+  modal('Citations','<textarea readonly rows="7" id="citations" aria-label="Citations"></textarea><button id="copy" class="primary">Copy citations</button>')
+  $('citations').value=items.map((a,i)=>(i+1)+'. '+citation(a)).join('\n\n')
+  $('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('citations').value);closeModal();notify('Citations copied')}
+    catch{$('citations').select();$('copy').textContent='Use Ctrl+C or ⌘C to copy'}
+  }
+}
+$('export').onclick=()=>{
+  const items=rows.filter(a=>!picks.size||picks.has(a.pmid))
+  if(!items.length)return
+  modal('Export '+labelCount(items.length),'<p>'+(picks.size?'Selected papers':'All loaded papers')+'</p><button class="choice" id="copylist">'+icon('cite')+'Copy citations</button>'+
+    ['RIS · Zotero, EndNote, Mendeley','CSV · Spreadsheet','PDF · Reading list'].map(t=>'<button class="choice" data-format="'+t.slice(0,3).toLowerCase()+'">'+icon('download')+t+'</button>').join('')+
+    '<p class="hint">For names or abstracts in non-Latin scripts, use RIS or CSV to preserve all characters.</p>')
+  $('copylist').onclick=()=>cite(items)
+  qa('[data-format]').forEach(b=>b.onclick=()=>{exportPapers(b.dataset.format,items);closeModal()})
+}
+
+// Query validation is shared by the search form and the assistant.
+function validationHTML(d) {
+  const list = d.mesh.map(m=>'<li class="'+(m.found?'':'bad')+'">'+
+    (m.found?'MeSH match · ':'Check MeSH heading · ')+esc(m.name)+'</li>')
+  for(const note of d.notes)list.push('<li class="bad">'+esc(note)+'</li>')
+  return (list.length?'<ul>'+list.join('')+'</ul>':'')+
+    (d.translation?'<details><summary>PubMed interpretation</summary><pre>'+esc(d.translation)+'</pre></details>':'')
+}
+$('check').onclick=async()=>{
+  const q=$('query').value.trim()
+  if(!q)return notify('Enter a query first.')
+  const f=filters
+  modal('Check query','<p>'+esc(filterSummary(f))+'</p><div id="report">Checking PubMed…</div>')
+  const report=$('report')
+  const check=new AbortController()
+  $('dialog').addEventListener('close',()=>check.abort(),{once:true})
+  try{
+    const d=await api('check',params(q,f),check.signal)
+    report.innerHTML='<p>'+(d.hadError?'Check the query syntax.':labelCount(d.count)+' matched.')+'</p>'+
+      '<div class="note">'+esc(q)+'</div>'+validationHTML(d)
+  }catch(err){report.textContent=err.message}
+}
+let config, history=[], drafts=[], generation=0, sending=false, draftToken='', validation
+const draft=()=>drafts.at(-1)
+function enableSend(){
+  $('send').disabled=sending||!config?.aiEnabled||!$('message').value.trim()
+  $('message').disabled=!config?.aiEnabled
+  $('undoChat').disabled=sending||drafts.length<2
+}
+function resizeMessage(){
+  const el=$('message')
+  el.style.height='auto'
+  el.style.height=Math.min(el.scrollHeight,125)+'px'
+  enableSend()
+}
+function suggestions(){
+  const box=$('suggest')
+  box.replaceChildren()
+  if(!config?.aiEnabled||sending)return
+  const choices=draft()?['Broaden it','Systematic reviews','Explain query']:['Build a search','Refine current query']
+  for(const text of choices){
+    const b=document.createElement('button')
+    b.textContent=text
+    b.onclick=()=>{
+      if(draft())return sendMessage(text==='Systematic reviews'?'Limit this search to systematic reviews.':text)
+      const q=$('query').value.trim()
+      if(text==='Refine current query'&&!q)return notify('Enter your search first.')
+      $('message').value=text==='Build a search'?'Find studies about ':'Refine this PubMed query for me.\n'+q
+      resizeMessage()
+      $('message').focus()
+    }
+    box.appendChild(b)
+  }
+}
+async function checkDraft(){
+  const term=draft()?.query
+  if(!term)return
+  const args=params(term,filters)
+  const token=JSON.stringify(args)
+  if(token===draftToken)return
+  draftToken=token
+  validation?.abort()
+  validation=new AbortController()
+  const id=++lastCheck
+  $('matchCount').textContent='Checking PubMed…'
+  $('draftInfo').hidden=false
+  $('draftInfo').textContent=filterSummary(filters)
+  $('useQuery').disabled=term.length>1000
+  if(term.length>1000){
+    $('matchCount').textContent='Ask for a shorter query (1,000 character limit).'
+    bottom();return
+  }
+  try{
+    const d=await api('check',args,validation.signal)
+    if(id!==lastCheck)return
+    $('matchCount').textContent=d.hadError?'Check syntax':labelCount(d.count)
+    $('draftInfo').innerHTML=esc(filterSummary(filters))+validationHTML(d)
+  }catch(err){
+    if(id!==lastCheck)return
+    draftToken=''
+    $('matchCount').textContent='Count unavailable'
+    $('draftInfo').textContent=err.message
+  }
+  bottom()
+}
+function paint(){
+  const d=draft()
+  $('draft').hidden=!d
+  $('message').placeholder=sending?'Waiting for a reply…':history.length?'Ask a follow-up…':'Describe your research topic…'
+  if(d){
+    $('draftText').innerHTML=esc(d.query).replace(/\b(AND|OR|NOT)\b/g,'<b>$1</b>')
+    checkDraft()
+  }
+  suggestions();resizeMessage();bottom()
+}
+function resetChat(){
+  generation++;lastCheck++;validation?.abort()
+  drafts=[];history=[];draftToken='';sending=false
+  $('messages').replaceChildren()
+  $('message').value=''
+  say(config?.aiEnabled?'What are you researching? I can build a PubMed search and refine it with you.':
+    config?.setup||'To enable chat, set GEMINI_API_KEY in the server’s .env file and restart MiniResearch. See the README for Claude setup. Search and Check query work without a key.')
+  paint()
+}
+async function configure(){
+  const id=++generation
+  $('newChat').disabled=true
+  try{config=await api('config')}
+  catch(err){config={aiEnabled:false,setup:err.message}}
+  if(id!==generation)return
+  $('newChat').disabled=false
+  const provider=config.provider==='claude'?'Anthropic Claude':'Google Gemini'
+  $('providerLabel').textContent=config.aiEnabled?provider:'Assistant setup'
+  $('privacy').textContent=config.aiEnabled?'Messages go to '+provider+'. No patient data.':'Do not enter patient information.'
+  resetChat()
+}
+async function sendMessage(raw) {
+  const topic=raw.trim()
+  if(!topic||sending||!config?.aiEnabled)return
+  const id=++generation
+  sending=true
+  $('message').value=''
+  say(topic,true)
+  say('Thinking…')
+  const pending=$('messages').lastElementChild
+  paint()
+  try{
+    const data=await api('suggest',{topic,history:history.slice(-10)})
+    if(id!==generation)return
+    const reply=data.reply.trim()
+    if(!reply)throw new Error('The assistant returned an empty response.')
+    history.push({role:'user',content:topic},{role:'assistant',content:reply})
+    const match=reply.match(/^\s*\x60{3}(?:pubmed|text)?[ \t]*\r?\n([\s\S]*?)\x60{3}/im)
+    const query=match?.[1].trim()
+    const prose=query?reply.replace(match[0],'').trim():reply
+    say(prose||'Here is the updated query.')
+    if(query && query!==draft()?.query)drafts.push({query,turn:history.length})
+  }catch(err){
+    if(id!==generation)return
+    say(err.message)
+    if(!$('message').value)$('message').value=topic
+  }finally{
+    pending.remove()
+    if(id===generation){sending=false;paint()}
+  }
+}
+$('message').oninput=resizeMessage
+$('send').onclick=()=>{
+  sendMessage($('message').value)
+  $('message').focus({preventScroll:true})
+}
+$('message').onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('send').click()}
+}
+$('newChat').onclick=()=>{resetChat();$('message').focus()}
+$('undoChat').onclick=()=>{
+  if(drafts.length<2||sending)return
+  drafts.pop()
+  history.length=draft().turn
+  say('Restored the previous search. Follow-ups will use this version.')
+  paint()
+}
+$('copyDraft').onclick=async()=>{
+  try{await navigator.clipboard.writeText(draft().query);notify('Query copied. Filters are separate.')}
+  catch{
+    const r=document.createRange();r.selectNodeContents($('draftText'))
+    const s=window.getSelection();s.removeAllRanges();s.addRange(r)
+    notify('Use your device’s Copy command.')
+  }
+}
+$('useQuery').onclick=()=>{
+  if(narrow.matches)showChat(false,false)
+  search(draft().query)
+}
+$('message').disabled=true
+showChat(false,false)
+render()
+configure()
 </script>
 </body>
 </html>
